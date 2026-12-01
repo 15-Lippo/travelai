@@ -8,8 +8,8 @@ import './globals.css'
 import './premium-workspace.css'
 
 export const metadata: Metadata = {
-  title: 'travel AI — Your personal AI travel designer',
-  description: 'Create a photo-rich, day-by-day vacation plan with thoughtful local recommendations, restaurants, excursions, and booking links. Pianifica viaggi personalizzati con consigli locali e itinerari giorno per giorno.',
+  title: 'travel AI — Annual travel membership',
+  description: 'Create personalized day-by-day travel plans with travelAI. Annual membership includes a three-month free trial, then €9.90/year. Pianifica viaggi su misura con un abbonamento annuale a travelAI.',
   generator: 'v0.app',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
@@ -40,7 +40,26 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={initialLocale} dir={initialLocale === 'ar' ? 'rtl' : 'ltr'}>
       <body className="antialiased">
         <LocaleProvider initialLocale={initialLocale}>{children}</LocaleProvider>
-        <Script id="travelpayouts-loader" src="https://tp-em.com/NTk5NzE5.js?t=599719" strategy="afterInteractive" data-cmp-ab="2" />
+        <Script
+          id="travelpayouts-loader"
+          strategy="afterInteractive"
+          {...({ nowprocket: '' } as Record<string, string>)}
+          data-noptimize="1"
+          data-cfasync="false"
+          data-wpfc-render="false"
+          seraph-accel-crit="1"
+          data-no-defer="1"
+          data-cmp-ab="2"
+          dangerouslySetInnerHTML={{
+            __html: `(function () {
+  var script = document.createElement("script");
+  script.async = 1;
+  script.setAttribute("data-cmp-ab", "2");
+  script.src = 'https://tp-em.com/NTk5NzE5.js?t=599719';
+  document.head.appendChild(script);
+})();`,
+          }}
+        />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
