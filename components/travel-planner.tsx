@@ -6,7 +6,6 @@ import { AccountActions } from '@/components/account-actions'
 import { PWAInstall } from '@/components/pwa-install'
 import { NearbyRecommendations } from '@/components/nearby-recommendations'
 import { LanguageSwitcher } from '@/components/language-switcher'
-import { AccountGate } from '@/components/account-gate'
 import { useLocale } from '@/components/locale-provider'
 
 type Photo = { url: string; attribution: string; sourceUrl: string } | null
@@ -144,7 +143,6 @@ type PlannerProps = {
 
 export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
   const { locale, t } = useLocale()
-  const hasAccount = Boolean(user)
   const [destination, setDestination] = useState('')
   const [duration, setDuration] = useState('5')
   const [travelers, setTravelers] = useState('2')
@@ -265,8 +263,6 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
       <NearbyRecommendations />
 
       <main className="workspace-main" id="planner">
-        {hasAccount ? (
-          <>
         <div className="workspace-section-title">
           <div><span className="section-step">{t('01 / THE BRIEF')}</span><h2>{t('Tell us what feels like')} <em>{t('your kind of trip.')}</em></h2><p>{t('A few details help your AI travel designer find the right rhythm.')}</p></div>
           <span className="private-badge"><Check size={13} /> {t('PERSONALIZED')}</span>
@@ -296,13 +292,9 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
             <button className="workspace-submit" type="submit" disabled={loading} aria-busy={loading}>{loading ? <><span className="workspace-loader" /> {t('Designing your trip…')}</> : <>{t('Create my trip')} <ArrowRight size={17} /></>}</button>
           </div>
         </form>
-          </>
-        ) : (
-          <AccountGate />
-        )}
       </main>
 
-      {hasAccount && plan && <section className="workspace-results" id="your-trip" aria-label={t('Your itinerary')}>
+      {plan && <section className="workspace-results" id="your-trip" aria-label={t('Your itinerary')}>
         <div className="results-topline"><div><span className="section-step">{t('02 / YOUR ITINERARY')}</span><span className="live-badge"><span aria-hidden="true" /> {t('PERSONALIZED PLAN')}</span></div><button className="edit-brief" type="button" onClick={() => document.getElementById('planner')?.scrollIntoView({ behavior: 'smooth' })}>{t('Edit trip brief')} <ArrowDown size={14} /></button></div>
         <div className="results-overview"><div className="results-overview-text"><p className="results-location"><MapPin size={14} />{destination}<span /> {duration} {t('DAYS')} <span /> {travelers} {t('TRAVELERS')}</p><h2>{plan.headline}</h2><p className="results-description">{plan.overview}</p><div className="fit-note"><span><Heart size={17} /></span><div><strong>{t('Why this trip fits')}</strong><p>{plan.destinationFit}</p></div></div><p className="season-note"><CalendarDays size={15} />{plan.bestTimeNote}</p></div><div className="overview-photo"><img src={plan.days[0]?.photo?.url || '/travel-hero.png'} alt={`${destination} travel inspiration`} onError={() => clearDayPhoto(0)} /><span>{t('YOUR DESTINATION')}</span><small>{t('Photo via Wikimedia Commons')}</small></div></div>
 
@@ -441,7 +433,7 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
         <p className="travel-extras-note">{t('Partner links may be affiliate links. Check provider coverage, eligibility, prices and terms before purchase.')}</p>
       </section>
 
-      {(!hasAccount || !plan) && (
+      {!plan && (
         <section className="workspace-value-row"><article><span>01</span><div><strong>{t('Your pace, not a template')}</strong><p>{t('Build days around how you like to travel.')}</p></div></article><article><span>02</span><div><strong>{t('Places worth remembering')}</strong><p>{t('See the places and the story behind them.')}</p></div></article><article><span>03</span><div><strong>{t('Plan, then book with confidence')}</strong><p>{t('Keep recommendations and booking links together.')}</p></div></article></section>
       )}
       <footer className="workspace-footer"><div className="footer-brand"><span className="brand-mark"><Plane size={16} /></span><span>travel AI</span></div><p>{t('Less searching. More somewhere wonderful.')}</p><span>© 2026 travel AI</span></footer>
