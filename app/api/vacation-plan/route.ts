@@ -2,7 +2,7 @@ import { createGoogle } from '@ai-sdk/google'
 import { generateText, Output } from 'ai'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { resolveLocale } from '@/lib/i18n'
+import { resolveLocale, translate, type Locale } from '@/lib/i18n'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -38,37 +38,101 @@ const planSchema = (duration: number) => z.object({
   budgetNote: z.string(),
 })
 
+type PlanChunk = z.infer<ReturnType<typeof planSchema>>
+
+function mergePlanChunks(chunks: PlanChunk[]): PlanChunk {
+  const first = chunks[0]
+  const dedupeByName = <T extends { name: string }>(items: T[]) => {
+    const seen = new Set<string>()
+    return items.filter((item) => {
+      const key = item.name.trim().toLowerCase()
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  }
+  const budgetByCategory = new Map<string, { category: string; estimate: string }>()
+  for (const item of chunks.flatMap((chunk) => chunk.budgetBreakdown)) {
+    const key = item.category.trim().toLowerCase()
+    if (key) budgetByCategory.set(key, item)
+  }
+
+  return {
+    ...first,
+    days: chunks.flatMap((chunk) => chunk.days),
+    restaurants: dedupeByName(chunks.flatMap((chunk) => chunk.restaurants)).slice(0, 5),
+    excursions: dedupeByName(chunks.flatMap((chunk) => chunk.excursions)).slice(0, 4),
+    budgetBreakdown: Array.from(budgetByCategory.values()).slice(0, 7),
+  }
+}
+
 async function findWikimediaPhoto(query: string) {
-  try {
-    const params = new URLSearchParams({
-      action: 'query', generator: 'search', gsrsearch: `filetype:bitmap ${query}`, gsrnamespace: '6', gsrwhat: 'text', gsrlimit: '1',
-      prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '1200', format: 'json', origin: '*',
-    })
-    const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
-      headers: { 'User-Agent': 'TravelAI vacation planner/1.0 (place photo lookup)' }, next: { revalidate: 86400 },
-    })
-    if (!response.ok) return null
-    const data = await response.json()
-    const page = Object.values(data.query?.pages ?? {})[0] as { title?: string; imageinfo?: { thumburl?: string; url?: string; descriptionurl?: string; extmetadata?: Record<string, { value?: string }> }[] } | undefined
-    const image = page?.imageinfo?.[0]
-    const url = image?.thumburl || image?.url
-    if (!url) return null
-    const artist = image?.extmetadata?.Artist?.value?.replace(/<[^>]*>/g, '').slice(0, 180) || 'Wikimedia Commons contributor'
-    const license = image?.extmetadata?.LicenseShortName?.value?.replace(/<[^>]*>/g, '').slice(0, 80) || 'Wikimedia Commons'
-    return { url, attribution: `${artist} · ${license}`, sourceUrl: image?.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(page?.title || '')}` }
-  } catch { return null }
+  const searchQueries = [query, `${query} landmark`, `${query} city`]
+
+  for (const searchQuery of searchQueries) {
+    try {
+      const params = new URLSearchParams({
+        action: 'query', generator: 'search', gsrsearch: `filetype:bitmap ${searchQuery}`, gsrnamespace: '6', gsrwhat: 'text', gsrlimit: '5',
+        prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '1200', format: 'json', origin: '*',
+      })
+      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
+        headers: { 'User-Agent': 'TravelAI vacation planner/1.0 (place photo lookup)' },
+        next: { revalidate: 86400 },
+        signal: AbortSignal.timeout(2500),
+      })
+      if (!response.ok) continue
+
+      const data = await response.json()
+      const pages = Object.values(data?.query?.pages ?? {}) as Array<{
+        title?: string
+        imageinfo?: Array<{
+          thumburl?: string
+          url?: string
+          descriptionurl?: string
+          extmetadata?: Record<string, { value?: string }>
+        }>
+      }>
+
+      for (const page of pages) {
+        const image = page?.imageinfo?.[0]
+        const candidateUrl = image?.thumburl || image?.url
+        if (!candidateUrl) continue
+
+        const normalizedUrl = candidateUrl.startsWith('//') ? `https:${candidateUrl}` : candidateUrl
+        let parsedUrl: URL
+        try { parsedUrl = new URL(normalizedUrl) } catch { continue }
+        if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.pathname.toLowerCase().endsWith('.svg')) continue
+
+        const artist = image?.extmetadata?.Artist?.value?.replace(/<[^>]*>/g, '').slice(0, 180) || 'Wikimedia Commons contributor'
+        const license = image?.extmetadata?.LicenseShortName?.value?.replace(/<[^>]*>/g, '').slice(0, 80) || 'Wikimedia Commons'
+        const sourceUrl = image?.descriptionurl
+        return {
+          url: parsedUrl.href,
+          attribution: `${artist} · ${license}`,
+          sourceUrl: sourceUrl?.startsWith('https://') ? sourceUrl : `https://commons.wikimedia.org/wiki/${encodeURIComponent(page?.title || '')}`,
+        }
+      }
+    } catch {
+      continue
+    }
+  }
+
+  return null
 }
 
 export async function POST(request: Request) {
   let input: Record<string, unknown>
   try { input = await request.json() } catch { return NextResponse.json({ error: 'Please submit valid trip preferences.' }, { status: 400 }) }
 
-  const locale = resolveLocale(input.language === 'it' ? 'it' : 'en')
-  const localized = (english: string, italian: string) => locale === 'it' ? italian : english
-  const responseLanguage = locale === 'it' ? 'Italian' : 'English'
+  const locale = resolveLocale(typeof input.language === 'string' ? input.language : 'en')
+  const localized = (english: string, italian: string) => locale === 'it' ? italian : locale === 'en' ? english : translate(locale, english)
+  const responseLanguage = ({
+    en: 'English', it: 'Italian', es: 'Spanish', fr: 'French', de: 'German',
+    pt: 'Portuguese', zh: 'Simplified Chinese', ja: 'Japanese', ar: 'Arabic',
+  } satisfies Record<Locale, string>)[locale]
   const destination = typeof input.destination === 'string' ? input.destination.trim().slice(0, 120) : ''
   const requestedDuration = Number(input.duration)
-  const allowedDurations = [3, 5, 7, 10, 14]
+  const allowedDurations = [3, 5, 7, 10, 14, 15]
   const duration = allowedDurations.includes(requestedDuration) ? requestedDuration : 5
   const travelers = Math.min(12, Math.max(1, Number(input.travelers) || 2))
   const budget = typeof input.budget === 'string' ? input.budget.slice(0, 40) : 'mid-range'
@@ -86,17 +150,30 @@ export async function POST(request: Request) {
 
   try {
     const google = createGoogle({ apiKey: process.env.GEMINI_API_KEY })
-    const { output } = await generateText({
-      model: google('gemini-3.1-flash-lite'),
-      output: Output.object({ schema: planSchema(duration), name: 'personal_vacation_plan' }),
-      temperature: 0.55,
-      maxOutputTokens: 8192,
-      prompt: `You are a meticulous independent AI travel planner. Create a coherent high-quality vacation for the traveler below. Return exactly ${duration} days. Every day must include 2-3 real, distinctive sights or places with realistic geographic grouping and sensible morning/afternoon/evening rhythm. Name only real places and restaurants you are reasonably confident exist; do not claim live availability or fabricate opening hours, prices, transit timetables, or booking status. Restaurant recommendations must be recognizable real venues only when confident; otherwise make the name explicitly cuisine-and-area based. Explain why each choice fits. Include 3-5 restaurants, 2-4 excursions, practical hotel-area advice, transport, and an estimated per-person budget breakdown appropriate to budget and duration. Clearly label estimates and exclusions. Adapt to travelers, dates, interests, style, budget, accessibility and other needs. Mention reasonable assumptions briefly. For every activity, add gettingThere with practical, approximate advice for reaching that specific place from the previous stop. Do not invent route durations, live transit departures, exact fares, or service availability. State when advice is general and recommend checking a live map or official transit source. For travelEssentials, cover local transport options, payment/currency, connectivity, safety, accessibility, and 2-5 things worth booking ahead. Avoid unsupported destination-specific claims; say what the traveler should verify. Write the complete plan in polished, warm ${responseLanguage}. Preserve proper names of places and venues.\n\nTraveler preferences: ${JSON.stringify({ destination, durationDays: duration, travelers, budget, travelStyles, interests, dates, additionalNeeds: needs })}`,
-    })
-    const photoDays = await Promise.all(output.days.map(async (day) => {
+    const chunkSizes = duration >= 10
+      ? Array.from({ length: Math.ceil(duration / 5) }, (_, index) => Math.min(5, duration - index * 5))
+      : [duration]
+    const planChunks = await Promise.all(chunkSizes.map(async (chunkDuration, chunkIndex) => {
+      const firstDay = chunkIndex * 5 + 1
+      const lastDay = firstDay + chunkDuration - 1
+      const { output } = await generateText({
+        model: google('gemini-3.1-flash-lite'),
+        output: Output.object({ schema: planSchema(chunkDuration), name: `vacation_plan_chunk_${chunkIndex + 1}` }),
+        temperature: 0.55,
+        maxOutputTokens: chunkDuration >= 5 ? 6144 : 8192,
+        prompt: `You are a meticulous independent AI travel planner. Create a coherent high-quality vacation for the traveler below. This request covers days ${firstDay}-${lastDay} of a ${duration}-day trip. Return exactly ${chunkDuration} itinerary days, in order, with 2-3 real, distinctive activities per day and sensible geographic grouping. Keep activity descriptions concise but useful, and make this segment feel like a continuation of the full trip rather than a separate vacation. All general advice, restaurants, excursions and the budget must be appropriate to the complete ${duration}-day trip. Name only real places and restaurants you are reasonably confident exist; do not claim live availability or fabricate opening hours, prices, transit timetables, or booking status. Restaurant recommendations must be recognizable real venues only when confident; otherwise make the name explicitly cuisine-and-area based. Explain why each choice fits. Include practical hotel-area advice, transport, and an estimated per-person budget appropriate to budget and the complete trip duration. Clearly label estimates and exclusions. Adapt to travelers, dates, interests, style, budget, accessibility and other needs. Mention reasonable assumptions briefly. For every activity, add gettingThere with practical, approximate advice for reaching that specific place from the previous stop. Do not invent route durations, live transit departures, exact fares, or service availability. State when advice is general and recommend checking a live map or official transit source. For travelEssentials, cover local transport options, payment/currency, connectivity, safety, accessibility, and 2-5 things worth booking ahead. Avoid unsupported destination-specific claims; say what the traveler should verify. Write the complete plan in polished, warm ${responseLanguage}. Preserve proper names of places and venues.\n\nTraveler preferences: ${JSON.stringify({ destination, durationDays: duration, travelers, budget, travelStyles, interests, dates, additionalNeeds: needs })}`,
+      })
+      return output as PlanChunk
+    }))
+    const output = mergePlanChunks(planChunks)
+    const searchedPhotoDays = await Promise.all(output.days.map(async (day) => {
       const photo = await findWikimediaPhoto(`${day.activities[0]?.place || day.title} ${destination}`)
       return { ...day, photo }
     }))
+    const destinationPhoto = searchedPhotoDays.some((day) => !day.photo)
+      ? await findWikimediaPhoto(destination)
+      : null
+    const photoDays = searchedPhotoDays.map((day) => ({ ...day, photo: day.photo || destinationPhoto }))
     return NextResponse.json({ plan: { ...output, days: photoDays } }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
     console.error('[v0] Unable to build vacation plan:', error)

@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowRight, CalendarDays, CarFront, Check, ChevronRight, Compass, Heart, Hotel, MapPin, Menu, Plane, ShieldCheck, Sparkles, Utensils, Users, Wallet, Wifi, X } from 'lucide-react'
 import { AccountActions } from '@/components/account-actions'
+import { PWAInstall } from '@/components/pwa-install'
+import { NearbyRecommendations } from '@/components/nearby-recommendations'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { useLocale } from '@/components/locale-provider'
 
@@ -34,67 +36,92 @@ type Plan = {
 
 const travelStyles = ['Culture', 'Food & wine', 'Nature', 'Adventure', 'Relaxation', 'Family', 'Romantic', 'Luxury']
 const interests = ['Landmarks', 'Local neighborhoods', 'Museums', 'Beaches', 'Markets', 'Nightlife', 'Shopping', 'Outdoor activities']
+function affiliateSearchUrl(campaignId: string, partnerId: string, targetUrl: string) {
+  const params = new URLSearchParams({
+    campaign_id: campaignId,
+    marker: '803017',
+    p: partnerId,
+    trs: '599719',
+    u: targetUrl,
+  })
+
+  return `https://tp.media/r?${params.toString()}`
+}
+
+function destinationSearchUrl(baseUrl: string, queryName: string, destination: string) {
+  const url = new URL(baseUrl)
+  const normalizedDestination = destination.trim()
+
+  if (normalizedDestination) {
+    url.searchParams.set(queryName, normalizedDestination)
+  }
+
+  return url.toString()
+}
+
 const travelExtras = [
   {
     name: 'Klook',
     category: 'ACTIVITIES & TOURS',
     description: 'Explore tours and activities for your trip.',
-    href: 'https://klook.tpk.mx/xQgfSFs9',
+    href: (destination: string) => affiliateSearchUrl('137', '4110', destinationSearchUrl('https://www.klook.com/search/result/', 'query', destination)),
     Icon: Compass,
   },
   {
     name: 'KKday',
     category: 'LOCAL EXPERIENCES',
     description: 'Discover activities and local experiences.',
-    href: 'https://kkday.tpk.mx/sYRiuHtU',
+    href: (destination: string) => affiliateSearchUrl('633', '9074', destinationSearchUrl('https://www.kkday.com/en-us/product/productlist', 'keyword', destination)),
     Icon: Compass,
   },
   {
     name: 'Kiwitaxi',
     category: 'AIRPORT TRANSFERS',
     description: 'Arrange an airport transfer.',
-    href: 'https://kiwitaxi.tpk.mx/nQonwRuO',
+    href: (destination: string) => affiliateSearchUrl('1', '647', destinationSearchUrl('https://kiwitaxi.com/en/search/', 'to', destination)),
     Icon: CarFront,
   },
   {
     name: 'GetTransfer',
     category: 'CITY TRANSFERS',
     description: 'Explore private transfer options.',
-    href: 'https://gettransfer.tpk.mx/n7JQGjnI',
+    href: (destination: string) => affiliateSearchUrl('147', '4439', destinationSearchUrl('https://gettransfer.com/en', 'to', destination)),
     Icon: CarFront,
   },
   {
     name: 'Localrent',
     category: 'CAR RENTAL',
     description: 'Explore car rental options at your destination.',
-    href: 'https://localrent.tpk.mx/NAQS6NwU',
+    href: (destination: string) => affiliateSearchUrl('87', '2043', destinationSearchUrl('https://localrent.com/en', 'location', destination)),
     Icon: CarFront,
   },
   {
     name: 'Airalo',
     category: 'MOBILE DATA',
     description: 'Explore eSIM data plans before you travel.',
-    href: 'https://airalo.tpk.mx/S43lKSoo',
+    href: (destination: string) => affiliateSearchUrl('541', '8310', destinationSearchUrl('https://www.airalo.com/search', 'query', destination)),
     Icon: Wifi,
   },
   {
     name: 'AirHelp',
     category: 'FLIGHT SUPPORT',
     description: 'Find support for delayed or cancelled flights.',
-    href: 'https://airhelp.tpk.mx/crWJPUJD',
+    href: (destination: string) => affiliateSearchUrl('120', '9139', destinationSearchUrl('https://www.airhelp.com/', 'destination', destination)),
     Icon: ShieldCheck,
   },
   {
     name: 'Aviasales',
     category: 'FLIGHTS',
     description: 'Search for flights to your destination.',
-    href: 'https://aviasales.tpk.mx/PG3KT8Gi',
+    href: (destination: string) => affiliateSearchUrl('100', '4114', destinationSearchUrl('https://www.aviasales.com/', 'destination', destination)),
     Icon: Plane,
   },
 ]
 
 function partnerLink(template: string | undefined, fallback: string, query: string) {
-  return template ? template.replaceAll('{query}', encodeURIComponent(query)) : fallback
+  return template?.includes('{query}')
+    ? template.replaceAll('{query}', encodeURIComponent(query.trim()))
+    : fallback
 }
 
 function directionsUrl(origin: string, destination: string) {
@@ -132,6 +159,16 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
 
   const toggle = (value: string, list: string[], setter: (next: string[]) => void) =>
     setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value])
+
+  const clearDayPhoto = (dayIndex: number) => {
+    setPlan((current) => {
+      if (!current) return current
+      return {
+        ...current,
+        days: current.days.map((day, index) => index === dayIndex ? { ...day, photo: null } : day),
+      }
+    })
+  }
 
   async function createPlan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -176,8 +213,8 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
     destination,
   )
 
-  const flightUrl = 'https://aviasales.tpk.mx/PG3KT8Gi'
-  const klookUrl = 'https://klook.tpk.mx/xQgfSFs9'
+  const flightUrl = affiliateSearchUrl('100', '4114', destinationSearchUrl('https://www.aviasales.com/', 'destination', destination))
+  const klookUrl = affiliateSearchUrl('137', '4110', destinationSearchUrl('https://www.klook.com/search/result/', 'query', destination))
 
   return (
     <div className="premium-workspace" id="top">
@@ -191,10 +228,12 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
           <a href="#your-trip">{t('Itinerary')}</a>
           <a href="#booking">{t('Booking hub')}</a>
           <a href="#travel-essentials">{t('Travel extras')}</a>
+          <a href="#nearby">{t('Near me')}</a>
         </nav>
         <div className="workspace-header-actions">
           <span className="workspace-status"><span aria-hidden="true" /> {t('AI TRIP DESIGNER')}</span>
           <LanguageSwitcher />
+          <PWAInstall />
           <AccountActions user={user} canManageBilling={canManageBilling} />
           <button className="workspace-mobile-menu" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t('Close menu') : t('Open menu')} aria-expanded={menuOpen} aria-controls="primary-nav">
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -221,6 +260,8 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
         </div>
       </section>
 
+      <NearbyRecommendations />
+
       <main className="workspace-main" id="planner">
         <div className="workspace-section-title">
           <div><span className="section-step">{t('01 / THE BRIEF')}</span><h2>{t('Tell us what feels like')} <em>{t('your kind of trip.')}</em></h2><p>{t('A few details help your AI travel designer find the right rhythm.')}</p></div>
@@ -237,7 +278,7 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
           </div>
           <div className="workspace-fields-grid">
             <label className="premium-field"><span><CalendarDays size={14} /> {t('Travel dates')}</span><input type="text" value={dates} onChange={(event) => setDates(event.target.value)} placeholder={t('Exact dates or flexible')} /></label>
-            <label className="premium-field"><span><Compass size={14} /> {t('Trip length')}</span><select value={duration} onChange={(event) => setDuration(event.target.value)}>{[3, 5, 7, 10, 14].map((days) => <option key={days} value={days}>{days} {t('days')}</option>)}</select></label>
+            <label className="premium-field"><span><Compass size={14} /> {t('Trip length')}</span><select value={duration} onChange={(event) => setDuration(event.target.value)}>{[3, 5, 7, 10, 14, 15].map((days) => <option key={days} value={days}>{days} {t('days')}</option>)}</select></label>
             <label className="premium-field"><span><Users size={14} /> {t('Travelers')}</span><select value={travelers} onChange={(event) => setTravelers(event.target.value)}>{[1, 2, 3, 4, 5, 6, 8, 10, 12].map((count) => <option key={count} value={count}>{count} {t(count === 1 ? 'traveler' : 'travelers')}</option>)}</select></label>
             <label className="premium-field"><span><Wallet size={14} /> {t('Travel budget')}</span><select value={budget} onChange={(event) => setBudget(event.target.value)}><option value="budget">{t('Value conscious')}</option><option value="mid-range">{t('Comfortable')}</option><option value="premium">{t('Premium')}</option><option value="luxury">{t('Luxury')}</option></select></label>
           </div>
@@ -255,10 +296,10 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
 
       {plan && <section className="workspace-results" id="your-trip" aria-label={t('Your itinerary')}>
         <div className="results-topline"><div><span className="section-step">{t('02 / YOUR ITINERARY')}</span><span className="live-badge"><span aria-hidden="true" /> {t('PERSONALIZED PLAN')}</span></div><button className="edit-brief" type="button" onClick={() => document.getElementById('planner')?.scrollIntoView({ behavior: 'smooth' })}>{t('Edit trip brief')} <ArrowDown size={14} /></button></div>
-        <div className="results-overview"><div className="results-overview-text"><p className="results-location"><MapPin size={14} />{destination}<span /> {duration} {t('DAYS')} <span /> {travelers} {t('TRAVELERS')}</p><h2>{plan.headline}</h2><p className="results-description">{plan.overview}</p><div className="fit-note"><span><Heart size={17} /></span><div><strong>{t('Why this trip fits')}</strong><p>{plan.destinationFit}</p></div></div><p className="season-note"><CalendarDays size={15} />{plan.bestTimeNote}</p></div><div className="overview-photo"><img src={plan.days[0]?.photo?.url || '/travel-hero.png'} alt={`${destination} travel inspiration`} /><span>{t('YOUR DESTINATION')}</span><small>{t('Photo via Wikimedia Commons')}</small></div></div>
+        <div className="results-overview"><div className="results-overview-text"><p className="results-location"><MapPin size={14} />{destination}<span /> {duration} {t('DAYS')} <span /> {travelers} {t('TRAVELERS')}</p><h2>{plan.headline}</h2><p className="results-description">{plan.overview}</p><div className="fit-note"><span><Heart size={17} /></span><div><strong>{t('Why this trip fits')}</strong><p>{plan.destinationFit}</p></div></div><p className="season-note"><CalendarDays size={15} />{plan.bestTimeNote}</p></div><div className="overview-photo"><img src={plan.days[0]?.photo?.url || '/travel-hero.png'} alt={`${destination} travel inspiration`} onError={() => clearDayPhoto(0)} /><span>{t('YOUR DESTINATION')}</span><small>{t('Photo via Wikimedia Commons')}</small></div></div>
 
         <div className="results-section-heading"><div><span>{t('THE JOURNEY')}</span><h3>{t('Days with a sense of place')}</h3></div><p>{t('Thoughtful pacing, memorable stops, room to wander.')}</p></div>
-        <div className="premium-day-list">{plan.days.map((day, index) => <article className="premium-day" key={`${index}-${day.title}`}><div className="premium-day-image">{day.photo ? <><img src={day.photo.url} alt={`${day.activities[0]?.place || day.title} in ${destination}`} loading={index < 2 ? 'eager' : 'lazy'} /><a className="premium-photo-credit" href={day.photo.sourceUrl} target="_blank" rel="noopener noreferrer">{day.photo.attribution}</a></> : <div className="premium-photo-fallback"><MapPin size={24} /><span>{destination}</span></div>}<span className="premium-day-count">{t('DAY {day}', { day: String(index + 1).padStart(2, '0') })}</span></div><div className="premium-day-body"><div className="premium-day-title"><div><span>{day.theme}</span><h4>{day.title}</h4></div><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${day.activities[0]?.place}, ${destination}`)}`} target="_blank" rel="noopener noreferrer" aria-label={t('View day {day} on Maps', { day: index + 1 })}><MapPin size={16} /></a></div><div className="premium-timeline">{day.activities.map((activity, i) => {
+        <div className="premium-day-list">{plan.days.map((day, index) => <article className="premium-day" key={`${index}-${day.title}`}><div className="premium-day-image">{day.photo ? <><img src={day.photo.url} alt={`${day.activities[0]?.place || day.title} in ${destination}`} loading={index < 2 ? 'eager' : 'lazy'} onError={() => clearDayPhoto(index)} /><a className="premium-photo-credit" href={day.photo.sourceUrl} target="_blank" rel="noopener noreferrer">{day.photo.attribution}</a></> : <div className="premium-photo-fallback"><MapPin size={24} /><span>{destination}</span></div>}<span className="premium-day-count">{t('DAY {day}', { day: String(index + 1).padStart(2, '0') })}</span></div><div className="premium-day-body"><div className="premium-day-title"><div><span>{day.theme}</span><h4>{day.title}</h4></div><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${day.activities[0]?.place}, ${destination}`)}`} target="_blank" rel="noopener noreferrer" aria-label={t('View day {day} on Maps', { day: index + 1 })}><MapPin size={16} /></a></div><div className="premium-timeline">{day.activities.map((activity, i) => {
           const origin = i === 0 ? plan.stayAdvice.area : day.activities[i - 1].place
 
           return (
@@ -336,7 +377,7 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
           </p>
         </section>
 
-        <section className="premium-booking" id="booking"><div className="booking-decoration" aria-hidden="true"><Sparkles size={20} /></div><div className="premium-booking-copy"><span>{t("03 / WHEN YOU'RE READY")}</span><h3>{t('Bring the plan to life.')}</h3><p>{t('Partner links may not prefill this destination. Search for {destination} on the partner site where needed, and confirm current prices directly with providers.', { destination })}</p></div><div className="premium-booking-actions">
+        <section className="premium-booking" id="booking"><div className="booking-decoration" aria-hidden="true"><Sparkles size={20} /></div><div className="premium-booking-copy"><span>{t("03 / WHEN YOU'RE READY")}</span><h3>{t('Bring the plan to life.')}</h3><p>{t('Partner searches are prefilled for {destination}. Transfer and flight providers may also ask for a pickup city, dates, or route details.', { destination })}</p></div><div className="premium-booking-actions">
             <a href={expediaUrl} target="_blank" rel="sponsored noopener noreferrer">
               <Hotel size={17} />
               <span>
@@ -373,7 +414,7 @@ export function TravelPlanner({ user, canManageBilling }: PlannerProps) {
             <a
               className="travel-extra-link"
               key={name}
-              href={href}
+              href={href(destination)}
               target="_blank"
               rel="sponsored noopener noreferrer"
             >
