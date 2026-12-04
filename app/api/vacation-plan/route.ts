@@ -3,7 +3,7 @@ import { generateText, Output } from 'ai'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { resolveLocale, translate, type Locale } from '@/lib/i18n'
-import { findCityCenter, findPlacePhoto, uniquePhotos } from '@/lib/place-photos'
+import { assignDayPhotos, findCityCenter, findCityGallery, findPlacePhoto } from '@/lib/place-photos'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -80,6 +80,8 @@ function mergePlanChunks(chunks: PlanChunk[]): PlanChunk {
 const PLAN_MODEL = 'gemini-3.1-flash-lite'
 const PLAN_TIMEOUT_MS = 50_000
 const PLAN_MAX_RETRIES = 2
+const PHOTO_BUDGET_MS = 5_000
+const PHOTO_CONCURRENCY = 4
 
 type PlanFailureKind = 'quota' | 'timeout' | 'busy' | 'configuration' | 'truncated' | 'unknown'
 
@@ -223,14 +225,28 @@ export async function POST(request: Request) {
     const { location } = output
     const cityCenter = await findCityCenter(location.cityEn, location.countryEn).catch(() => null)
     const cityPhoto = await findPlacePhoto(`${location.cityEn}, ${location.countryEn}`, location.cityEn, cityCenter).catch(() => null)
-    const days = await Promise.all(output.days.map(async (day) => {
-      const stopPhotos = await Promise.all(day.activities.map((activity) => findPlacePhoto(
-        activity.photoQuery || `${activity.place}, ${location.cityEn}, ${location.countryEn}`,
-        location.cityEn,
-        cityCenter,
-      ).catch(() => null)))
-      return { ...day, photos: uniquePhotos([...stopPhotos, cityPhoto]) }
+    const gallery = await findCityGallery(location.cityEn, location.countryEn).catch(() => [])
+    // Wikimedia throttles bursts, so stops are looked up a few at a time within a fixed time budget.
+    const activities = output.days.flatMap((day) => day.activities)
+    const found: Awaited<ReturnType<typeof findPlacePhoto>>[] = activities.map(() => null)
+    const photoDeadline = Date.now() + PHOTO_BUDGET_MS
+    let next = 0
+    await Promise.all(Array.from({ length: PHOTO_CONCURRENCY }, async () => {
+      while (next < activities.length && Date.now() < photoDeadline) {
+        const index = next++
+        const activity = activities[index]
+        found[index] = await findPlacePhoto(
+          activity.photoQuery || `${activity.place}, ${location.cityEn}, ${location.countryEn}`,
+          location.cityEn,
+          cityCenter,
+        ).catch(() => null)
+      }
     }))
+    let offset = 0
+    const stopPhotos = output.days.map((day) => found.slice(offset, offset += day.activities.length))
+    const dayPhotos = assignDayPhotos(stopPhotos, gallery, cityPhoto)
+    const days = output.days.map((day, index) => ({ ...day, photos: dayPhotos[index] }))
+    console.info('[v0] vacation-plan photos', { stops: activities.length, found: found.filter(Boolean).length, gallery: gallery.length })
     return NextResponse.json({ plan: { ...output, days, cityPhoto } }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
     const kind = classifyPlanError(error)
