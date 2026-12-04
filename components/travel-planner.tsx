@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowRight, CalendarDays, Check, Compass, Heart, Hotel, MapPin, Menu, Plane, Sparkles, Utensils, Wallet, X } from 'lucide-react'
 import { AccountActions } from '@/components/account-actions'
 import { AffiliateCards } from '@/components/affiliate-cards'
+import { DayAdjust } from '@/components/day-adjust'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { useLocale } from '@/components/locale-provider'
 import { NearbyRecommendations } from '@/components/nearby-recommendations'
@@ -85,6 +86,8 @@ export function TravelPlanner({ user }: PlannerProps) {
   const hasHealthNeeds = needFlags.length > 0 || needs.trim().length > 0
   const [plan, setPlan] = useState<Plan | null>(null)
   const [planVersion, setPlanVersion] = useState(0)
+  const planRequest = useRef(0)
+  const [previousDays, setPreviousDays] = useState<Record<number, Day>>({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [errorHelpUrl, setErrorHelpUrl] = useState<string | null>(null)
@@ -121,6 +124,7 @@ export function TravelPlanner({ user }: PlannerProps) {
     }
 
     setLoading(true)
+    planRequest.current += 1
     setError('')
     setErrorHelpUrl(null)
     setPlan(null)
@@ -155,6 +159,8 @@ export function TravelPlanner({ user }: PlannerProps) {
       }
 
       setPlanVersion((version) => version + 1)
+      setPreviousDays({})
+      planRequest.current += 1
       setPlan(result.plan as Plan)
       window.setTimeout(() => document.getElementById('your-trip')?.scrollIntoView({ behavior: 'smooth' }), 100)
     } catch (caught) {
@@ -163,6 +169,56 @@ export function TravelPlanner({ user }: PlannerProps) {
     } finally {
       setLoading(false)
     }
+  }
+
+  function replaceDay(index: number, day: Day) {
+    setPlan((current) => current && { ...current, days: current.days.map((item, i) => i === index ? day : item) })
+    setSavedTripId(null)
+  }
+
+  async function adjustDay(index: number, goal: string) {
+    if (!plan) return ''
+    const day = plan.days[index]
+    const request = planRequest.current
+    try {
+      const response = await fetch('/api/adjust-day', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          goal,
+          day,
+          destination,
+          cityEn: plan.location?.cityEn,
+          countryEn: plan.location?.countryEn,
+          otherPlaces: plan.days.flatMap((item, i) => i === index ? [] : item.activities.map((activity) => activity.place)),
+          usedPhotos: [plan.cityPhoto, ...plan.days.flatMap((item) => item.photos ?? [])].flatMap((photo) => photo ? [photo.url] : []),
+          travelers: brief.travelers,
+          budget,
+          travelStyles: selectedStyles,
+          interests: selectedInterests,
+          needs,
+          needFlags,
+          healthConsent,
+          language: locale,
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok) return result.error || t('Something went wrong. Please try again.')
+      // A new trip may have been created while this request was running.
+      if (planRequest.current !== request) return ''
+      setPreviousDays((current) => ({ ...current, [index]: day }))
+      replaceDay(index, result.day as Day)
+      return ''
+    } catch {
+      return t('Something went wrong. Please try again.')
+    }
+  }
+
+  function undoDay(index: number) {
+    const day = previousDays[index]
+    if (!day) return
+    replaceDay(index, day)
+    setPreviousDays((current) => Object.fromEntries(Object.entries(current).filter(([key]) => Number(key) !== index)))
   }
 
   async function saveTrip() {
@@ -269,7 +325,7 @@ export function TravelPlanner({ user }: PlannerProps) {
         <div className="results-overview"><div className="results-overview-text"><p className="results-location"><MapPin size={14} />{destination}<span /> {duration} {t('DAYS')} <span /> {brief.travelers} {t('TRAVELERS')}</p><h2>{plan.headline}</h2><p className="results-description">{plan.overview}</p><div className="fit-note"><span><Heart size={17} /></span><div><strong>{t('Why this trip fits')}</strong><p>{plan.destinationFit}</p></div></div><p className="season-note"><CalendarDays size={15} />{plan.bestTimeNote}</p></div><TripPhotoFrame key={`overview-${planVersion}`} candidates={[plan.cityPhoto]} alt={`${destination} travel inspiration`} className="overview-photo" creditClassName="premium-photo-credit" eager fallback={<div className="premium-photo-fallback"><MapPin size={24} /><span>{destination}</span></div>}><span>{t('YOUR DESTINATION')}</span></TripPhotoFrame></div>
 
         <div className="results-section-heading"><div><span>{t('THE JOURNEY')}</span><h3>{t('Days with a sense of place')}</h3></div><p>{t('Thoughtful pacing, memorable stops, room to wander.')}</p></div>
-        <div className="premium-day-list">{plan.days.map((day, index) => <article className="premium-day" key={`${index}-${day.title}`}><TripPhotoFrame key={`${planVersion}-${index}`} candidates={day.photos} alt={`${day.activities[0]?.place || day.title} in ${destination}`} className="premium-day-image" creditClassName="premium-photo-credit" eager={index < 2} fallback={<div className="premium-photo-fallback"><MapPin size={24} /><span>{destination}</span></div>}><span className="premium-day-count">{t('DAY {day}', { day: String(index + 1).padStart(2, '0') })}</span></TripPhotoFrame><div className="premium-day-body"><div className="premium-day-title"><div><span>{day.theme}</span><h4>{day.title}</h4></div><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${day.activities[0]?.place}, ${destination}`)}`} target="_blank" rel="noopener noreferrer" aria-label={t('View day {day} on Maps', { day: index + 1 })}><MapPin size={16} /></a></div><div className="premium-timeline">{day.activities.map((activity, i) => {
+        <div className="premium-day-list">{plan.days.map((day, index) => <article className="premium-day" key={`${planVersion}-${index}`}><TripPhotoFrame key={day.photos?.[0]?.url ?? 'none'} candidates={day.photos} alt={`${day.activities[0]?.place || day.title} in ${destination}`} className="premium-day-image" creditClassName="premium-photo-credit" eager={index < 2} fallback={<div className="premium-photo-fallback"><MapPin size={24} /><span>{destination}</span></div>}><span className="premium-day-count">{t('DAY {day}', { day: String(index + 1).padStart(2, '0') })}</span></TripPhotoFrame><div className="premium-day-body"><div className="premium-day-title"><div><span>{day.theme}</span><h4>{day.title}</h4></div><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${day.activities[0]?.place}, ${destination}`)}`} target="_blank" rel="noopener noreferrer" aria-label={t('View day {day} on Maps', { day: index + 1 })}><MapPin size={16} /></a></div><div className="premium-timeline">{day.activities.map((activity, i) => {
           const origin = i === 0 ? plan.stayAdvice.area : day.activities[i - 1].place
 
           return (
@@ -296,7 +352,7 @@ export function TravelPlanner({ user }: PlannerProps) {
               </div>
             </div>
           )
-        })}</div></div></article>)}</div>
+        })}</div><DayAdjust onAdjust={(goal) => adjustDay(index, goal)} onUndo={previousDays[index] ? () => undoDay(index) : undefined} /></div></article>)}</div>
 
         <div className="results-section-heading"><div><span>{t('CURATED FOR YOUR TASTE')}</span><h3>{t('Good tables, local flavor')}</h3></div><Utensils size={20} /></div>
         <div className="premium-recommendations">{plan.restaurants.map((restaurant, index) => <article className="premium-rec-card" key={`${restaurant.name}-${index}`}><div className="rec-card-top"><span>{t('DINING · {number}', { number: `0${index + 1}` })}</span><span>{restaurant.priceLevel}</span></div><h4>{restaurant.name}</h4><p className="rec-detail">{restaurant.cuisine} <i /> {restaurant.area}</p><p>{restaurant.whyItFits}</p><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${restaurant.name} ${restaurant.area} ${destination}`)}`} target="_blank" rel="noopener noreferrer">{t('View on Maps')} <ArrowRight size={14} /></a></article>)}</div>
