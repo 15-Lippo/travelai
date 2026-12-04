@@ -6,10 +6,18 @@ import { LocaleProvider } from '@/components/locale-provider'
 import { resolveLocale } from '@/lib/i18n'
 import './globals.css'
 import './premium-workspace.css'
+import './trip-brief.css'
 
 export const metadata: Metadata = {
-  title: 'travel AI — Annual travel membership',
-  description: 'Create personalized day-by-day travel plans with travelAI. Annual membership includes a three-month free trial, then €9.90/year. Pianifica viaggi su misura con un abbonamento annuale a travelAI.',
+  title: "travelAI – Pianifica il tuo viaggio con l'AI",
+  description: "Crea itinerari di viaggio personalizzati, giorno per giorno, con l'intelligenza artificiale. Completamente gratuito.",
+  openGraph: {
+    title: "travelAI – Pianifica il tuo viaggio con l'AI",
+    description: "Crea itinerari di viaggio personalizzati, giorno per giorno, con l'intelligenza artificiale. Completamente gratuito.",
+    siteName: 'travelAI',
+    locale: 'it_IT',
+    type: 'website',
+  },
   generator: 'v0.app',
   manifest: '/manifest.webmanifest',
   appleWebApp: {

@@ -49,13 +49,3 @@ export const verification = pgTable('verification', {
   createdAt: timestamp('createdAt').defaultNow(),
   updatedAt: timestamp('updatedAt').defaultNow(),
 })
-
-export const subscriptions = pgTable('subscriptions', {
-  userId: text('userId').primaryKey(),
-  stripeCustomerId: text('stripeCustomerId').notNull().unique(),
-  stripeSubscriptionId: text('stripeSubscriptionId').notNull().unique(),
-  status: text('status').notNull(),
-  currentPeriodEnd: timestamp('currentPeriodEnd'),
-  createdAt: timestamp('createdAt').notNull().defaultNow(),
-  updatedAt: timestamp('updatedAt').notNull().defaultNow(),
-})

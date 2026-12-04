@@ -7,10 +7,9 @@ import { useLocale } from '@/components/locale-provider'
 
 type AccountActionsProps = {
   user: { name: string; email: string } | null
-  canManageBilling: boolean
 }
 
-export function AccountActions({ user, canManageBilling }: AccountActionsProps) {
+export function AccountActions({ user }: AccountActionsProps) {
   const { t } = useLocale()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
@@ -46,7 +45,6 @@ export function AccountActions({ user, canManageBilling }: AccountActionsProps) 
   return (
     <div className="workspace-account-actions">
       <span className="workspace-account-identity" title={user.email}>{user.name || user.email}</span>
-      {canManageBilling && <a className="workspace-billing-link" href="/api/billing/portal">{t('Billing')}</a>}
       <button className="workspace-account-button" type="button" onClick={handleSignOut} disabled={loading}>
         {loading ? t('Signing out…') : t('Sign out')}
       </button>
