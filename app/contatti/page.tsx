@@ -18,7 +18,7 @@ export default function ContactPage() {
       <p>
         <LegalPlaceholder>[NOME DEL TITOLARE]</LegalPlaceholder>
         <br />
-        <LegalPlaceholder>[INDIRIZZO]</LegalPlaceholder>
+        Via Vincenzo Porri 10, Torino
       </p>
 
       <h2>Prenotazioni e rimborsi</h2>

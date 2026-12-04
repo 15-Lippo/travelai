@@ -13,7 +13,7 @@ export default function PrivacyPage() {
 
       <h2>1. Titolare del trattamento</h2>
       <p>
-        Titolare del trattamento: Francesco Lippo, <LegalPlaceholder>[INDIRIZZO]</LegalPlaceholder>.
+        Titolare del trattamento: Francesco Lippo, Via Vincenzo Porri 10, Torino.
         Contatto per la privacy: <a href="mailto:lippo.f80@gmail.com">lippo.f80@gmail.com</a>.
       </p>
 
