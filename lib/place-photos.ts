@@ -2,7 +2,7 @@ import type { TripPhoto } from '@/lib/trip-plan'
 
 const WIKIPEDIA_API = 'https://en.wikipedia.org/w/api.php'
 const COMMONS_API = 'https://commons.wikimedia.org/w/api.php'
-const USER_AGENT = 'TravelAI vacation planner/1.0 (place photo lookup)'
+const USER_AGENT = 'TravelAI/1.0 (https://travelai.channel; place photo lookup)'
 const SEARCH_LIMIT = 3
 const MAX_DISTANCE_KM = 30
 const EARTH_RADIUS_KM = 6371
@@ -42,16 +42,22 @@ function distanceKm(from: Coordinates, to: Coordinates) {
 }
 
 async function requestJson(url: URL): Promise<JsonObject | null> {
-  try {
-    const response = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT },
-      next: { revalidate: REVALIDATE_SECONDS },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    })
-    return response.ok ? asObject(await response.json()) : null
-  } catch {
-    return null
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { 'User-Agent': USER_AGENT },
+        next: { revalidate: REVALIDATE_SECONDS },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      })
+      if (response.ok) return asObject(await response.json())
+      console.warn('[v0] photo lookup refused', { host: url.hostname, status: response.status })
+      if (response.status !== 429 && response.status < 500) return null
+      await new Promise((resolve) => setTimeout(resolve, 500))
+    } catch {
+      return null
+    }
   }
+  return null
 }
 
 function apiPages(data: JsonObject | null): JsonObject[] {
@@ -102,20 +108,8 @@ function metadataValue(metadata: JsonObject | null, key: string) {
   return typeof value === 'string' ? value.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 180) : ''
 }
 
-/** Loads a Wikimedia Commons file with its author and license. Files without a license are rejected. */
-async function fetchCommonsPhoto(fileName: string): Promise<TripPhoto | null> {
-  const url = new URL(COMMONS_API)
-  url.search = new URLSearchParams({
-    action: 'query',
-    format: 'json',
-    origin: '*',
-    titles: `File:${fileName}`,
-    prop: 'imageinfo',
-    iiprop: 'url|extmetadata|mime',
-    iiurlwidth: '1200',
-  }).toString()
-
-  const page = apiPages(await requestJson(url))[0]
+/** Builds a photo with author and license from a Commons page. Files without a license are rejected. */
+function toCommonsPhoto(page: JsonObject | undefined): TripPhoto | null {
   const imageInfo = page?.imageinfo
   const info = Array.isArray(imageInfo) ? asObject(imageInfo[0]) : null
   if (!info) return null
@@ -131,6 +125,46 @@ async function fetchCommonsPhoto(fileName: string): Promise<TripPhoto | null> {
 
   const author = metadataValue(metadata, 'Artist') || 'Unknown author'
   return { url: imageUrl, sourceUrl, author, license, attribution: `${author} · ${license}` }
+}
+
+const IMAGE_INFO_PARAMS = { prop: 'imageinfo', iiprop: 'url|extmetadata|mime|size', iiurlwidth: '1200' }
+const NOT_A_VIEW = /\b(map|flag|coat of arms|logo|plan|diagram|stamp|banknote|coin|portrait)\b/
+
+async function fetchCommonsPhoto(fileName: string): Promise<TripPhoto | null> {
+  const url = new URL(COMMONS_API)
+  url.search = new URLSearchParams({
+    action: 'query', format: 'json', origin: '*', titles: `File:${fileName}`, ...IMAGE_INFO_PARAMS,
+  }).toString()
+
+  return toCommonsPhoto(apiPages(await requestJson(url))[0])
+}
+
+/** Searches Commons files directly. Only landscape JPEGs whose file name contains every required word are returned. */
+async function searchCommons(query: string, requiredWords: string[], limit: number): Promise<TripPhoto[]> {
+  if (requiredWords.length === 0) return []
+  const url = new URL(COMMONS_API)
+  url.search = new URLSearchParams({
+    action: 'query', format: 'json', origin: '*', generator: 'search',
+    gsrsearch: `${query} filetype:bitmap`, gsrnamespace: '6', gsrlimit: String(limit), ...IMAGE_INFO_PARAMS,
+  }).toString()
+
+  return apiPages(await requestJson(url))
+    .sort((a, b) => Number(a.index) - Number(b.index))
+    .filter((page) => {
+      const title = typeof page.title === 'string' ? page.title : ''
+      const info = Array.isArray(page.imageinfo) ? asObject(page.imageinfo[0]) : null
+      return info?.mime === 'image/jpeg'
+        && Number(info.width) > Number(info.height)
+        && !NOT_A_VIEW.test(normalize(title))
+        && titleContains(title, requiredWords)
+    })
+    .map(toCommonsPhoto)
+    .filter((photo): photo is TripPhoto => photo !== null)
+}
+
+/** Several different views of the city, for days whose stops have no photo of their own. */
+export function findCityGallery(city: string, country: string): Promise<TripPhoto[]> {
+  return searchCommons(`${city} ${country}`, significantWords(city), 40)
 }
 
 /** Center of the city according to Wikipedia, used to check that a result lies in the right city. */
@@ -161,16 +195,26 @@ export async function findPlacePhoto(query: string, city: string, cityCenter: Co
     if (photo) return photo
   }
 
-  return null
+  // No matching article: look for a file that names both the place and the city.
+  const requiredWords = Array.from(new Set([...placeWords, ...cityWords]))
+  return (await searchCommons(`${query.split(',')[0]} ${city}`, requiredWords, 10))[0] ?? null
 }
 
-export function uniquePhotos(photos: (TripPhoto | null)[]): TripPhoto[] {
-  const seenUrls = new Set<string>()
-  const unique: TripPhoto[] = []
-  for (const photo of photos) {
-    if (!photo || seenUrls.has(photo.url)) continue
-    seenUrls.add(photo.url)
-    unique.push(photo)
+/**
+ * Gives each day photos that no other day (or the overview) uses. A day without a photo of its own
+ * takes the next unused city view; when none is left it stays empty and the page shows a placeholder.
+ */
+export function assignDayPhotos(stopPhotos: (TripPhoto | null)[][], gallery: TripPhoto[], overview: TripPhoto | null): TripPhoto[][] {
+  const used = new Set<string>(overview ? [overview.url] : [])
+  const take = (photo: TripPhoto | null): photo is TripPhoto => {
+    if (!photo || used.has(photo.url)) return false
+    used.add(photo.url)
+    return true
   }
-  return unique
+  const days = stopPhotos.map((photos) => photos.filter(take))
+  return days.map((photos) => {
+    if (photos.length > 0) return photos
+    const spare = gallery.find(take)
+    return spare ? [spare] : []
+  })
 }
