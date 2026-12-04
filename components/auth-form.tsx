@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Plane } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
 import { LanguageSwitcher } from '@/components/language-switcher'
+import { LegalLinks } from '@/components/legal-links'
 import { useLocale } from '@/components/locale-provider'
 
 export function AuthForm({
@@ -65,7 +66,7 @@ export function AuthForm({
         <h1 id="auth-title">{isSignUp ? t('Make room for somewhere wonderful.') : t('Welcome back.')}</h1>
         <p className="auth-description">
           {isSignUp
-            ? t('Create an account, then choose your annual membership.')
+            ? t('Create an account to start planning personalized trips.')
             : t('Sign in to continue planning a trip that feels like yours.')}
         </p>
 
@@ -128,6 +129,14 @@ export function AuthForm({
           </Link>
         </p>
         <p className="auth-footnote">{t('Your account is secured with encrypted sessions.')}</p>
+        {isSignUp && (
+          <p className="auth-footnote auth-legal">
+            {t('By creating an account, you accept our')} <Link href="/termini">{t('Terms')}</Link> {t('and our')} <Link href="/privacy">{t('Privacy Policy')}</Link>.
+          </p>
+        )}
+        <div className="auth-legal">
+          <LegalLinks />
+        </div>
       </section>
     </main>
   )

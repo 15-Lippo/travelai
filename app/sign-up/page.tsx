@@ -6,8 +6,8 @@ import { auth } from '@/lib/auth'
 import { getSafeRedirectPath } from '@/lib/safe-redirect'
 
 export const metadata: Metadata = {
-  title: 'Create account | travel AI',
-  description: 'Create a travelAI account, start your annual membership, and plan personalized trips.'
+  title: 'Crea account | travelAI',
+  description: 'Crea il tuo account travelAI gratuito e pianifica viaggi personalizzati, giorno per giorno.'
 }
 
 type SignUpPageProps = {

@@ -6,7 +6,7 @@ import { auth } from '@/lib/auth'
 import { getSafeRedirectPath } from '@/lib/safe-redirect'
 
 export const metadata: Metadata = {
-  title: 'Sign in | travel AI',
+  title: 'Accedi | travelAI',
   description: 'Sign in to continue planning your next trip.',
 }
 

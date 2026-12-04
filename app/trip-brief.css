@@ -1,0 +1,46 @@
+.trip-route-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.trip-dates-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-top: 11px; }
+.trip-dates-grid input, .trip-dates-grid select { min-height: 47px; width: 100%; padding: 0 12px; border: 1px solid #e3dfd7; border-radius: 8px; background: white; color: #263943; font: 13px 'DM Sans', sans-serif; }
+.trip-dates-grid input:focus-visible, .trip-dates-grid select:focus-visible, .city-input input:focus-visible { outline: 2px solid #bd884c; outline-offset: 2px; }
+.trip-dates-grid input[aria-invalid="true"] { border-color: #a13d2d; }
+.trip-duration-output { display: flex; min-height: 47px; align-items: center; padding: 0 12px; border: 1px solid #e3dfd7; border-radius: 8px; background: #f7f5ef; color: #263943; font: 600 13px 'DM Sans', sans-serif; }
+.trip-field-error { margin: 10px 0 0; color: #a13d2d; font-size: 12px; font-weight: 600; }
+.city-field { position: relative; }
+.city-input { padding: 0 12px; }
+.city-input input { width: 100%; height: 45px; border: 0; background: transparent; color: #263943; font: 13px 'DM Sans', sans-serif; }
+.city-input input::placeholder { color: #8d949a; }
+.city-suggestions { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; max-height: 260px; margin: 6px 0 0; padding: 6px; overflow-y: auto; list-style: none; border: 1px solid #e3dfd7; border-radius: 10px; background: #fffefa; box-shadow: 0 14px 34px #26333b1f; }
+.city-suggestion { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border-radius: 7px; color: #263943; font-size: 13px; cursor: pointer; }
+.city-suggestion[aria-selected="true"], .city-suggestion:hover { background: #f4e9d6; }
+.city-suggestion small, .field-hint { color: #69717a; font-size: 12px; font-weight: 400; }
+.trip-booking { margin-top: 30px; padding: clamp(20px, 4vw, 30px); border-radius: 14px; background: #1b2c37; color: white; }
+.trip-booking-heading .section-step { color: #e0b987; }
+.trip-booking-heading h3 { margin: 6px 0 0; font: 500 clamp(24px, 3vw, 32px)/1.15 'Playfair Display', serif; }
+.trip-booking-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+.trip-booking-card { display: flex; align-items: center; gap: 12px; height: 100%; padding: 14px; border: 1px solid #34495a; border-radius: 10px; background: #243a48; color: white; text-decoration: none; transition: border-color .2s ease; }
+.trip-booking-card:hover, .trip-booking-card:focus-visible { border-color: #bd884c; outline: none; }
+.trip-booking-icon { display: inline-flex; flex-shrink: 0; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 9px; background: #33495a; color: #e0b987; }
+.trip-booking-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.trip-booking-copy strong { font-size: 14px; line-height: 1.35; }
+.trip-booking-copy small { color: #c9d3d8; font-size: 12px; line-height: 1.4; }
+.trip-affiliate-disclosure { margin: 18px 0 0; color: #c9d3d8; font-size: 12px; line-height: 1.55; }
+.legal-shell { min-height: 100svh; background: #f7f6f2; color: #1c2a35; display: flex; flex-direction: column; }
+.legal-header { display: flex; align-items: center; height: 64px; padding: 0 clamp(20px, 5vw, 56px); border-bottom: 1px solid #e8e5de; background: #fbfaf7; }
+.legal-main { width: min(100% - 40px, 760px); margin: 0 auto; padding: 48px 0 64px; flex: 1; }
+.legal-main h1 { margin: 0 0 24px; font: 500 clamp(32px, 4vw, 44px)/1.1 'Playfair Display', serif; letter-spacing: -.02em; }
+.legal-main h2 { margin: 32px 0 10px; font: 600 18px/1.3 'DM Sans', sans-serif; }
+.legal-main p, .legal-main li { color: #3c4a55; font: 15px/1.7 'DM Sans', sans-serif; }
+.legal-main ul { margin: 0 0 16px; padding-left: 20px; }
+.legal-main li { margin-bottom: 8px; }
+.legal-main a { color: #7a4c12; text-underline-offset: 3px; }
+.legal-main code { padding: 1px 5px; border-radius: 4px; background: #efebe3; font-size: 13px; }
+.legal-placeholder { padding: 1px 5px; border-radius: 4px; background: #f4e9d6; color: #7a4c12; font-weight: 600; }
+.legal-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.legal-links a { color: #5b4a36; font-size: 13px; text-underline-offset: 3px; }
+.legal-links a:focus-visible, .legal-main a:focus-visible { outline: 2px solid #bd884c; outline-offset: 2px; }
+.auth-footnote a, .auth-footnote-links a { color: #7a4c12; text-underline-offset: 3px; }
+.auth-legal { margin-top: 18px; }
+@media (max-width: 760px) {
+  .trip-route-grid { grid-template-columns: 1fr; }
+  .trip-dates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

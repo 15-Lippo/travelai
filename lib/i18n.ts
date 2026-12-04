@@ -78,7 +78,7 @@ const italianMessages: Record<string, string> = {
   'PERSONALIZED': 'PERSONALIZZATO',
   'Your trip brief': 'Il tuo viaggio',
   'All fields can be adjusted as your plans take shape.': 'Potrai modificare ogni dettaglio mentre i tuoi piani prendono forma.',
-  'STEP 1 OF 1': 'PASSAGGIO 1 DI 1',
+  
   'Where to?': 'Dove vuoi andare?',
   'A city, region, or country': 'Una città, una regione o un paese',
   'DESTINATION': 'DESTINAZIONE',
@@ -116,8 +116,43 @@ const italianMessages: Record<string, string> = {
   'Accessibility, must-sees, pace, dietary needs…': 'Accessibilità, tappe imperdibili, ritmo, esigenze alimentari…',
   'The more we know, the more personal the plan.': 'Più dettagli ci dai, più l’itinerario sarà su misura.',
   'Add a destination to get started.': 'Inserisci una destinazione per iniziare.',
-  'Create a free account—no subscription or payment required.': 'Crea un account gratuito: non servono abbonamenti né pagamenti.',
-  'No subscription required.': 'Nessun abbonamento richiesto.',
+  'Departure city': 'Città di partenza',
+  'Destination': 'Destinazione',
+  'Search a city': 'Cerca una città',
+  'Optional, for flight links': 'Facoltativa, per i link dei voli',
+  'Outbound date': 'Data di andata',
+  'Return date': 'Data di ritorno',
+  'Duration': 'Durata',
+  'Set both dates': 'Scegli entrambe le date',
+  '1 day': '1 giorno',
+  '{count} days': '{count} giorni',
+  'Number of travelers': 'Numero di viaggiatori',
+  'Choose your departure date.': 'Scegli la data di andata.',
+  'Choose your return date.': 'Scegli la data di ritorno.',
+  'Return must be after departure.': 'Il ritorno deve essere successivo alla partenza.',
+  'Trips can last up to {max} days.': 'I viaggi possono durare al massimo {max} giorni.',
+  'Flights {route}, {dates}': 'Voli {route}, {dates}',
+  'Search flights to {destination}': 'Cerca voli per {destination}',
+  'Compare flights and prices': 'Confronta voli e prezzi',
+  'Stays in {destination}': 'Alloggi a {destination}',
+  'Activities in {destination}': 'Attività a {destination}',
+  'Tours and experiences': 'Tour ed esperienze',
+  'Transfers {route}': 'Transfer {route}',
+  'Transfers in {destination}': 'Transfer a {destination}',
+  'Airport and city transfers': 'Transfer da e per aeroporti e città',
+  'Opens in a new tab': 'Si apre in una nuova scheda',
+  'Affiliate disclosure': 'Alcuni link sono di affiliazione: se prenoti tramite questi link, travelAI può ricevere una commissione senza costi aggiuntivi per te. Prezzi e disponibilità sono decisi dai fornitori.',
+  'Create an account to start planning personalized trips.': 'Crea il tuo account per iniziare a pianificare viaggi su misura.',
+  'By creating an account, you accept our': 'Creando un account accetti i nostri',
+  'and our': 'e la nostra',
+  'Privacy Policy': 'Informativa privacy',
+  'Terms': 'Termini',
+  'Contact': 'Contatti',
+  'Legal information': 'Informazioni legali',
+  'Privacy policy': 'Privacy',
+  'Cookie policy': 'Cookie',
+  
+  
   'FREE ACCOUNT': 'ACCOUNT GRATUITO',
   'Create a free account': 'Crea un account gratuito',
   'Your account is secured with encrypted sessions.': 'Il tuo account è protetto da sessioni crittografate.',
@@ -207,33 +242,33 @@ const italianMessages: Record<string, string> = {
   'Plan, then book with confidence': 'Pianifica e prenota in tranquillità',
   'Keep recommendations and booking links together.': 'Ritrova consigli e link di prenotazione in un unico posto.',
   'Less searching. More somewhere wonderful.': 'Meno ricerche. Più meraviglia.',
-  'A MORE THOUGHTFUL WAY TO TRAVEL': 'UN MODO PIÙ PERSONALE DI VIAGGIARE',
-  'Your next trip deserves a plan that feels like you.': 'Il tuo prossimo viaggio merita un itinerario fatto per te.',
-  'Unlock personalized, day-by-day itineraries made around your pace, interests, and budget.': 'Crea itinerari personalizzati, giorno per giorno, secondo il tuo ritmo, i tuoi interessi e il tuo budget.',
-  'Bespoke day-by-day itineraries shaped around your travel style': 'Itinerari su misura, giorno per giorno, secondo il tuo stile',
-  'Restaurant, excursion, and stay recommendations': 'Consigli su ristoranti, escursioni e alloggi',
-  'A practical booking hub for every itinerary': 'Link pratici per prenotare, tutti insieme',
-  'Secure checkout powered by Stripe': 'Pagamento sicuro gestito da Stripe',
-  'ANNUAL MEMBERSHIP': 'ABBONAMENTO ANNUALE',
-  ' / year': ' / anno',
-  'Two months free from registration. No card is needed to start the trial. Add a payment method before it ends to continue at {price} per year; otherwise, the subscription ends.': 'Due mesi gratuiti dalla registrazione. Non serve una carta per iniziare la prova. Per continuare a {price} all’anno, aggiungi un metodo di pagamento prima della scadenza; altrimenti l’abbonamento termina.',
-  'We could not verify your plan right now. Please try again shortly.': 'Non è stato possibile verificare il tuo abbonamento. Riprova tra poco.',
-  'Create your account': 'Crea il tuo account',
-  'I already have an account': 'Ho già un account',
-  'Manage existing billing': 'Gestisci l’abbonamento',
-  "Your trip preferences are sent to Google's Gemini service to generate your itinerary. Payment details are handled by Stripe.": 'Le preferenze di viaggio vengono inviate a Gemini di Google per creare l’itinerario. I pagamenti sono gestiti da Stripe.',
-  'Preparing secure checkout…': 'Preparazione del pagamento sicuro…',
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   'Sign in': 'Accedi',
   'Sign out': 'Esci',
   'Signing out…': 'Disconnessione…',
-  'Billing': 'Abbonamento',
+  
   'Sign out could not be completed. Please try again.': 'Non è stato possibile disconnetterti. Riprova.',
   'Make room for somewhere wonderful.': 'Fai spazio a un viaggio meraviglioso.',
   'Welcome back.': 'Bentornato.',
   'Sign in to continue planning a trip that feels like yours.': 'Accedi per continuare a pianificare un viaggio su misura.',
-  'Your account is ready. Complete Stripe checkout to start your free trial.': 'Il tuo account è pronto. Completa il pagamento Stripe per iniziare la prova gratuita.',
-  'Opening Stripe…': 'Apertura di Stripe…',
-  'Continue to Stripe': 'Continua su Stripe',
+  
+  
+  
   'Name': 'Nome',
   'Email address': 'Indirizzo email',
   'Password': 'Password',
@@ -241,21 +276,21 @@ const italianMessages: Record<string, string> = {
   'Please wait…': 'Attendi…',
   'Create account': 'Crea account',
   'We could not complete that request. Check your details and try again.': 'Non è stato possibile completare la richiesta. Controlla i dati e riprova.',
-  'Your account is ready, but Stripe checkout could not start. Please try again.': 'Il tuo account è pronto, ma non è stato possibile avviare il pagamento Stripe. Riprova.',
-  'We could not start the secure checkout. Please try again.': 'Non è stato possibile avviare il pagamento sicuro. Riprova.',
+  
+  
   'We could not complete that request. Check your connection and try again.': 'Non è stato possibile completare la richiesta. Controlla la connessione e riprova.',
   'Already have an account?': 'Hai già un account?',
   'New to travel AI?': 'È la tua prima volta su travel AI?',
   'Create an account': 'Crea un account',
-  'Your account is secured with encrypted sessions. Payment details are handled by Stripe.': 'Il tuo account è protetto da sessioni crittografate. I pagamenti sono gestiti da Stripe.',
+  
   'days': 'giorni',
-  'Secure Stripe checkout': 'Pagamento sicuro Stripe',
-  'Checkout could not be started. Please try again.': 'Non è stato possibile avviare il pagamento. Riprova.',
-  'Opening secure checkout…': 'Apertura del pagamento sicuro…',
-  'Start your 2-month free trial': 'Inizia la prova gratuita di 2 mesi',
-  'MEMBERSHIP CONFIRMED': 'ABBONAMENTO CONFERMATO',
-  'Your annual membership is active. Your personal travel studio is ready when you are.': 'Il tuo abbonamento annuale è attivo. Il tuo studio di viaggio personale è pronto quando vuoi.',
-  'Open your trip designer': 'Apri il pianificatore di viaggio',
+  
+  
+  
+  
+  
+  
+  
 }
 
 const coreMessages: Partial<Record<Locale, Record<string, string>>> = {
@@ -284,121 +319,46 @@ const coreMessages: Partial<Record<Locale, Record<string, string>>> = {
 
 const plannerMessages: Partial<Record<Locale, Record<string, string>>> = {
   es: {
-    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': 'Un plan cuidado para descubrir lugares, sabores y momentos que recordarás mucho después de volver.', 'Not another one-size-fits-all itinerary': 'No es otro itinerario igual para todos', '01 / THE BRIEF': '01 / TUS IDEAS', 'Tell us what feels like': 'Cuéntanos qué tipo de viaje', 'your kind of trip.': 'te gustaría hacer.', 'A few details help your AI travel designer find the right rhythm.': 'Con algunos detalles, tu planificador encontrará el ritmo ideal.', 'PERSONALIZED': 'PERSONALIZADO', 'All fields can be adjusted as your plans take shape.': 'Puedes cambiar cualquier detalle mientras tus planes toman forma.', 'STEP 1 OF 1': 'PASO 1 DE 1', 'Add a destination to get started.': 'Añade un destino para empezar.', 'We could not create your plan.': 'No se pudo crear tu itinerario.', 'Something went wrong. Please try again.': 'Algo salió mal. Inténtalo de nuevo.',
+    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': 'Un plan cuidado para descubrir lugares, sabores y momentos que recordarás mucho después de volver.', 'Not another one-size-fits-all itinerary': 'No es otro itinerario igual para todos', '01 / THE BRIEF': '01 / TUS IDEAS', 'Tell us what feels like': 'Cuéntanos qué tipo de viaje', 'your kind of trip.': 'te gustaría hacer.', 'A few details help your AI travel designer find the right rhythm.': 'Con algunos detalles, tu planificador encontrará el ritmo ideal.', 'PERSONALIZED': 'PERSONALIZADO', 'All fields can be adjusted as your plans take shape.': 'Puedes cambiar cualquier detalle mientras tus planes toman forma.', 'Add a destination to get started.': 'Añade un destino para empezar.', 'We could not create your plan.': 'No se pudo crear tu itinerario.', 'Something went wrong. Please try again.': 'Algo salió mal. Inténtalo de nuevo.',
   },
   fr: {
-    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': 'Un itinéraire pensé pour les lieux, les saveurs et les moments dont vous vous souviendrez longtemps.', 'Not another one-size-fits-all itinerary': 'Pas un itinéraire standard de plus', '01 / THE BRIEF': '01 / VOS ENVIES', 'Tell us what feels like': 'Quel type de voyage', 'your kind of trip.': 'vous ressemble ?', 'A few details help your AI travel designer find the right rhythm.': 'Quelques détails aideront votre planificateur à trouver le bon rythme.', 'PERSONALIZED': 'PERSONNALISÉ', 'All fields can be adjusted as your plans take shape.': 'Vous pourrez modifier chaque détail au fil de vos projets.', 'STEP 1 OF 1': 'ÉTAPE 1 SUR 1', 'Add a destination to get started.': 'Ajoutez une destination pour commencer.', 'We could not create your plan.': 'Impossible de créer votre itinéraire.', 'Something went wrong. Please try again.': 'Une erreur est survenue. Veuillez réessayer.',
+    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': 'Un itinéraire pensé pour les lieux, les saveurs et les moments dont vous vous souviendrez longtemps.', 'Not another one-size-fits-all itinerary': 'Pas un itinéraire standard de plus', '01 / THE BRIEF': '01 / VOS ENVIES', 'Tell us what feels like': 'Quel type de voyage', 'your kind of trip.': 'vous ressemble ?', 'A few details help your AI travel designer find the right rhythm.': 'Quelques détails aideront votre planificateur à trouver le bon rythme.', 'PERSONALIZED': 'PERSONNALISÉ', 'All fields can be adjusted as your plans take shape.': 'Vous pourrez modifier chaque détail au fil de vos projets.', 'Add a destination to get started.': 'Ajoutez une destination pour commencer.', 'We could not create your plan.': 'Impossible de créer votre itinéraire.', 'Something went wrong. Please try again.': 'Une erreur est survenue. Veuillez réessayer.',
   },
   de: {
-    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': 'Ein durchdachter Plan für Orte, Geschmackserlebnisse und Momente, die lange in Erinnerung bleiben.', 'Not another one-size-fits-all itinerary': 'Kein weiterer Reiseplan von der Stange', '01 / THE BRIEF': '01 / DEINE WÜNSCHE', 'Tell us what feels like': 'Welche Art von Reise', 'your kind of trip.': 'passt zu dir?', 'A few details help your AI travel designer find the right rhythm.': 'Ein paar Angaben helfen deinem KI-Reiseplaner, den passenden Rhythmus zu finden.', 'PERSONALIZED': 'PERSONALISIERT', 'All fields can be adjusted as your plans take shape.': 'Du kannst alle Angaben später anpassen.', 'STEP 1 OF 1': 'SCHRITT 1 VON 1', 'Add a destination to get started.': 'Gib ein Reiseziel ein, um loszulegen.', 'We could not create your plan.': 'Dein Reiseplan konnte nicht erstellt werden.', 'Something went wrong. Please try again.': 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
+    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': 'Ein durchdachter Plan für Orte, Geschmackserlebnisse und Momente, die lange in Erinnerung bleiben.', 'Not another one-size-fits-all itinerary': 'Kein weiterer Reiseplan von der Stange', '01 / THE BRIEF': '01 / DEINE WÜNSCHE', 'Tell us what feels like': 'Welche Art von Reise', 'your kind of trip.': 'passt zu dir?', 'A few details help your AI travel designer find the right rhythm.': 'Ein paar Angaben helfen deinem KI-Reiseplaner, den passenden Rhythmus zu finden.', 'PERSONALIZED': 'PERSONALISIERT', 'All fields can be adjusted as your plans take shape.': 'Du kannst alle Angaben später anpassen.', 'Add a destination to get started.': 'Gib ein Reiseziel ein, um loszulegen.', 'We could not create your plan.': 'Dein Reiseplan konnte nicht erstellt werden.', 'Something went wrong. Please try again.': 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
   },
   pt: {
-    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': 'Um plano especial para conhecer lugares, sabores e momentos que você vai recordar por muito tempo.', 'Not another one-size-fits-all itinerary': 'Muito mais que um roteiro padrão', '01 / THE BRIEF': '01 / SUAS IDEIAS', 'Tell us what feels like': 'Conte que tipo de viagem', 'your kind of trip.': 'combina com você.', 'A few details help your AI travel designer find the right rhythm.': 'Alguns detalhes ajudam seu planejador a encontrar o ritmo ideal.', 'PERSONALIZED': 'PERSONALIZADO', 'All fields can be adjusted as your plans take shape.': 'Você pode ajustar tudo enquanto seus planos evoluem.', 'STEP 1 OF 1': 'ETAPA 1 DE 1', 'Add a destination to get started.': 'Adicione um destino para começar.', 'We could not create your plan.': 'Não foi possível criar seu roteiro.', 'Something went wrong. Please try again.': 'Algo deu errado. Tente novamente.',
+    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': 'Um plano especial para conhecer lugares, sabores e momentos que você vai recordar por muito tempo.', 'Not another one-size-fits-all itinerary': 'Muito mais que um roteiro padrão', '01 / THE BRIEF': '01 / SUAS IDEIAS', 'Tell us what feels like': 'Conte que tipo de viagem', 'your kind of trip.': 'combina com você.', 'A few details help your AI travel designer find the right rhythm.': 'Alguns detalhes ajudam seu planejador a encontrar o ritmo ideal.', 'PERSONALIZED': 'PERSONALIZADO', 'All fields can be adjusted as your plans take shape.': 'Você pode ajustar tudo enquanto seus planos evoluem.', 'Add a destination to get started.': 'Adicione um destino para começar.', 'We could not create your plan.': 'Não foi possível criar seu roteiro.', 'Something went wrong. Please try again.': 'Algo deu errado. Tente novamente.',
   },
   zh: {
-    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': '精心规划旅程中的地点、美食与难忘时刻，让回忆长久相伴。', 'Not another one-size-fits-all itinerary': '拒绝千篇一律的行程', '01 / THE BRIEF': '01 / 旅行想法', 'Tell us what feels like': '告诉我们你想要怎样的', 'your kind of trip.': '旅行体验。', 'A few details help your AI travel designer find the right rhythm.': '提供一些信息，AI旅行规划师就能为你安排合适的节奏。', 'PERSONALIZED': '专属定制', 'All fields can be adjusted as your plans take shape.': '计划逐渐清晰后，你可以随时调整细节。', 'STEP 1 OF 1': '第 1 步，共 1 步', 'Add a destination to get started.': '添加目的地以开始规划。', 'We could not create your plan.': '无法创建行程。', 'Something went wrong. Please try again.': '出现问题，请重试。',
+    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': '精心规划旅程中的地点、美食与难忘时刻，让回忆长久相伴。', 'Not another one-size-fits-all itinerary': '拒绝千篇一律的行程', '01 / THE BRIEF': '01 / 旅行想法', 'Tell us what feels like': '告诉我们你想要怎样的', 'your kind of trip.': '旅行体验。', 'A few details help your AI travel designer find the right rhythm.': '提供一些信息，AI旅行规划师就能为你安排合适的节奏。', 'PERSONALIZED': '专属定制', 'All fields can be adjusted as your plans take shape.': '计划逐渐清晰后，你可以随时调整细节。', 'Add a destination to get started.': '添加目的地以开始规划。', 'We could not create your plan.': '无法创建行程。', 'Something went wrong. Please try again.': '出现问题，请重试。',
   },
   ja: {
-    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': '帰国後も心に残る場所や味わい、ひとときを丁寧に計画します。', 'Not another one-size-fits-all itinerary': '誰にでも同じ旅程ではありません', '01 / THE BRIEF': '01 / 旅の希望', 'Tell us what feels like': 'どんな旅にしたいか', 'your kind of trip.': '教えてください。', 'A few details help your AI travel designer find the right rhythm.': 'いくつかの希望から、AIプランナーが最適な旅のペースを提案します。', 'PERSONALIZED': 'あなた専用', 'All fields can be adjusted as your plans take shape.': '予定に合わせていつでも変更できます。', 'STEP 1 OF 1': 'ステップ 1 / 1', 'Add a destination to get started.': '目的地を入力して始めましょう。', 'We could not create your plan.': '旅行プランを作成できませんでした。', 'Something went wrong. Please try again.': 'エラーが発生しました。もう一度お試しください。',
+    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': '帰国後も心に残る場所や味わい、ひとときを丁寧に計画します。', 'Not another one-size-fits-all itinerary': '誰にでも同じ旅程ではありません', '01 / THE BRIEF': '01 / 旅の希望', 'Tell us what feels like': 'どんな旅にしたいか', 'your kind of trip.': '教えてください。', 'A few details help your AI travel designer find the right rhythm.': 'いくつかの希望から、AIプランナーが最適な旅のペースを提案します。', 'PERSONALIZED': 'あなた専用', 'All fields can be adjusted as your plans take shape.': '予定に合わせていつでも変更できます。', 'Add a destination to get started.': '目的地を入力して始めましょう。', 'We could not create your plan.': '旅行プランを作成できませんでした。', 'Something went wrong. Please try again.': 'エラーが発生しました。もう一度お試しください。',
   },
   ar: {
-    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': 'خطة مدروسة للأماكن والنكهات واللحظات التي ستبقى في ذاكرتك بعد العودة.', 'Not another one-size-fits-all itinerary': 'ليست خطة سفر واحدة تناسب الجميع', '01 / THE BRIEF': '01 / أفكارك', 'Tell us what feels like': 'أخبرنا بنوع الرحلة التي', 'your kind of trip.': 'تناسبك.', 'A few details help your AI travel designer find the right rhythm.': 'تساعد بعض التفاصيل مخطط السفر بالذكاء الاصطناعي على اختيار الإيقاع المناسب.', 'PERSONALIZED': 'مخصص لك', 'All fields can be adjusted as your plans take shape.': 'يمكنك تعديل التفاصيل مع تطور خططك.', 'STEP 1 OF 1': 'الخطوة 1 من 1', 'Add a destination to get started.': 'أضف وجهة لبدء التخطيط.', 'We could not create your plan.': 'تعذر إنشاء خط سير الرحلة.', 'Something went wrong. Please try again.': 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
+    'One thoughtful plan for the places, flavors and moments you\'ll remember long after you\'re home.': 'خطة مدروسة للأماكن والنكهات واللحظات التي ستبقى في ذاكرتك بعد العودة.', 'Not another one-size-fits-all itinerary': 'ليست خطة سفر واحدة تناسب الجميع', '01 / THE BRIEF': '01 / أفكارك', 'Tell us what feels like': 'أخبرنا بنوع الرحلة التي', 'your kind of trip.': 'تناسبك.', 'A few details help your AI travel designer find the right rhythm.': 'تساعد بعض التفاصيل مخطط السفر بالذكاء الاصطناعي على اختيار الإيقاع المناسب.', 'PERSONALIZED': 'مخصص لك', 'All fields can be adjusted as your plans take shape.': 'يمكنك تعديل التفاصيل مع تطور خططك.', 'Add a destination to get started.': 'أضف وجهة لبدء التخطيط.', 'We could not create your plan.': 'تعذر إنشاء خط سير الرحلة.', 'Something went wrong. Please try again.': 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
   },
 }
 
 const accountMessages: Partial<Record<Locale, Record<string, string>>> = {
-  es: { 'A MORE THOUGHTFUL WAY TO TRAVEL': 'UNA FORMA MÁS PERSONAL DE VIAJAR', 'Your next trip deserves a plan that feels like you.': 'Tu próximo viaje merece un plan hecho para ti.', 'Unlock personalized, day-by-day itineraries made around your pace, interests, and budget.': 'Crea itinerarios diarios según tu ritmo, tus intereses y tu presupuesto.', 'Bespoke day-by-day itineraries shaped around your travel style': 'Itinerarios diarios adaptados a tu estilo de viaje', 'Restaurant, excursion, and stay recommendations': 'Recomendaciones de restaurantes, excursiones y alojamientos', 'A practical booking hub for every itinerary': 'Un centro de reservas práctico para cada itinerario', 'Secure checkout powered by Stripe': 'Pago seguro con Stripe', 'ANNUAL MEMBERSHIP': 'MEMBRESÍA ANUAL', ' / year': ' / año', 'Create your account': 'Crear cuenta', 'I already have an account': 'Ya tengo una cuenta', 'Manage existing billing': 'Gestionar suscripción', '04 / TRAVEL EXTRAS': '04 / EXTRAS DE VIAJE', 'The little details, taken care of.': 'Cuida también los pequeños detalles.', 'Useful options for before and during your trip.': 'Opciones útiles antes y durante tu viaje.', 'ACTIVITIES & TOURS': 'ACTIVIDADES Y TOURS', 'LOCAL EXPERIENCES': 'EXPERIENCIAS LOCALES', 'AIRPORT TRANSFERS': 'TRASLADOS AL AEROPUERTO', 'CITY TRANSFERS': 'TRASLADOS EN LA CIUDAD', 'CAR RENTAL': 'ALQUILER DE COCHES', 'MOBILE DATA': 'DATOS MÓVILES', 'FLIGHT SUPPORT': 'ASISTENCIA DE VUELO', 'FLIGHTS': 'VUELOS' },
-  fr: { 'A MORE THOUGHTFUL WAY TO TRAVEL': 'UNE FAÇON PLUS ATTENTIONNÉE DE VOYAGER', 'Your next trip deserves a plan that feels like you.': 'Votre prochain voyage mérite un itinéraire à votre image.', 'Unlock personalized, day-by-day itineraries made around your pace, interests, and budget.': 'Créez des itinéraires personnalisés selon votre rythme, vos envies et votre budget.', 'Bespoke day-by-day itineraries shaped around your travel style': 'Des itinéraires quotidiens adaptés à votre style de voyage', 'Restaurant, excursion, and stay recommendations': 'Des recommandations de restaurants, excursions et hébergements', 'A practical booking hub for every itinerary': 'Un espace pratique pour réserver chaque voyage', 'Secure checkout powered by Stripe': 'Paiement sécurisé par Stripe', 'ANNUAL MEMBERSHIP': 'ABONNEMENT ANNUEL', ' / year': ' / an', 'Create your account': 'Créer votre compte', 'I already have an account': 'J’ai déjà un compte', 'Manage existing billing': 'Gérer mon abonnement', '04 / TRAVEL EXTRAS': '04 / SERVICES DE VOYAGE', 'The little details, taken care of.': 'Les petits détails sont pris en charge.', 'Useful options for before and during your trip.': 'Des options utiles avant et pendant votre voyage.', 'ACTIVITIES & TOURS': 'ACTIVITÉS ET EXCURSIONS', 'LOCAL EXPERIENCES': 'EXPÉRIENCES LOCALES', 'AIRPORT TRANSFERS': 'TRANSFERTS AÉROPORT', 'CITY TRANSFERS': 'TRANSFERTS EN VILLE', 'CAR RENTAL': 'LOCATION DE VOITURE', 'MOBILE DATA': 'FORFAITS MOBILES', 'FLIGHT SUPPORT': 'ASSISTANCE AÉRIENNE', 'FLIGHTS': 'VOLS' },
-  de: { 'A MORE THOUGHTFUL WAY TO TRAVEL': 'BEWUSSTER REISEN', 'Your next trip deserves a plan that feels like you.': 'Deine nächste Reise verdient einen Plan, der zu dir passt.', 'Unlock personalized, day-by-day itineraries made around your pace, interests, and budget.': 'Erstelle persönliche Tagespläne passend zu deinem Tempo, deinen Interessen und deinem Budget.', 'Bespoke day-by-day itineraries shaped around your travel style': 'Individuelle Tagespläne für deinen Reisestil', 'Restaurant, excursion, and stay recommendations': 'Empfehlungen für Restaurants, Ausflüge und Unterkünfte', 'A practical booking hub for every itinerary': 'Alle Buchungslinks an einem Ort', 'Secure checkout powered by Stripe': 'Sicher bezahlen mit Stripe', 'ANNUAL MEMBERSHIP': 'JAHRESMITGLIEDSCHAFT', ' / year': ' / Jahr', 'Create your account': 'Konto erstellen', 'I already have an account': 'Ich habe bereits ein Konto', 'Manage existing billing': 'Abo verwalten', '04 / TRAVEL EXTRAS': '04 / REISE-EXTRAS', 'The little details, taken care of.': 'Auch an die kleinen Dinge ist gedacht.', 'Useful options for before and during your trip.': 'Nützliche Angebote vor und während deiner Reise.', 'ACTIVITIES & TOURS': 'AKTIVITÄTEN UND TOUREN', 'LOCAL EXPERIENCES': 'LOKALE ERLEBNISSE', 'AIRPORT TRANSFERS': 'FLUGHAFENTRANSFERS', 'CITY TRANSFERS': 'FAHRTEN IN DER STADT', 'CAR RENTAL': 'MIETWAGEN', 'MOBILE DATA': 'MOBILE DATEN', 'FLIGHT SUPPORT': 'FLUGUNTERSTÜTZUNG', 'FLIGHTS': 'FLÜGE' },
-  pt: { 'A MORE THOUGHTFUL WAY TO TRAVEL': 'UMA FORMA MAIS CUIDADOSA DE VIAJAR', 'Your next trip deserves a plan that feels like you.': 'Sua próxima viagem merece um plano com a sua cara.', 'Unlock personalized, day-by-day itineraries made around your pace, interests, and budget.': 'Crie roteiros personalizados conforme seu ritmo, seus interesses e seu orçamento.', 'Bespoke day-by-day itineraries shaped around your travel style': 'Roteiros diários personalizados para seu estilo de viagem', 'Restaurant, excursion, and stay recommendations': 'Recomendações de restaurantes, passeios e hospedagens', 'A practical booking hub for every itinerary': 'Um espaço prático para reservar cada viagem', 'Secure checkout powered by Stripe': 'Pagamento seguro com Stripe', 'ANNUAL MEMBERSHIP': 'ASSINATURA ANUAL', ' / year': ' / ano', 'Create your account': 'Criar sua conta', 'I already have an account': 'Já tenho uma conta', 'Manage existing billing': 'Gerenciar assinatura', '04 / TRAVEL EXTRAS': '04 / EXTRAS DE VIAGEM', 'The little details, taken care of.': 'Os pequenos detalhes também estão resolvidos.', 'Useful options for before and during your trip.': 'Opções úteis antes e durante sua viagem.', 'ACTIVITIES & TOURS': 'ATIVIDADES E PASSEIOS', 'LOCAL EXPERIENCES': 'EXPERIÊNCIAS LOCAIS', 'AIRPORT TRANSFERS': 'TRASLADOS DO AEROPORTO', 'CITY TRANSFERS': 'TRASLADOS NA CIDADE', 'CAR RENTAL': 'ALUGUEL DE CARRO', 'MOBILE DATA': 'DADOS MÓVEIS', 'FLIGHT SUPPORT': 'SUPORTE DE VOOS', 'FLIGHTS': 'VOOS' },
-  zh: { 'A MORE THOUGHTFUL WAY TO TRAVEL': '更贴心的旅行方式', 'Your next trip deserves a plan that feels like you.': '下一次旅行，值得拥有专属计划。', 'Unlock personalized, day-by-day itineraries made around your pace, interests, and budget.': '根据你的节奏、兴趣和预算，定制每日行程。', 'Bespoke day-by-day itineraries shaped around your travel style': '贴合旅行风格的每日行程', 'Restaurant, excursion, and stay recommendations': '餐厅、游览和住宿推荐', 'A practical booking hub for every itinerary': '集中管理行程预订信息', 'Secure checkout powered by Stripe': '由 Stripe 提供安全支付', 'ANNUAL MEMBERSHIP': '年度会员', ' / year': ' / 年', 'Create your account': '创建账户', 'I already have an account': '已有账户', 'Manage existing billing': '管理订阅', '04 / TRAVEL EXTRAS': '04 / 旅行服务', 'The little details, taken care of.': '旅途细节，也为你安排妥当。', 'Useful options for before and during your trip.': '出发前和旅途中都实用的服务。', 'ACTIVITIES & TOURS': '活动与旅行团', 'LOCAL EXPERIENCES': '当地体验', 'AIRPORT TRANSFERS': '机场接送', 'CITY TRANSFERS': '城市接送', 'CAR RENTAL': '租车', 'MOBILE DATA': '移动数据', 'FLIGHT SUPPORT': '航班支持', 'FLIGHTS': '航班' },
-  ja: { 'A MORE THOUGHTFUL WAY TO TRAVEL': 'もっと心地よい旅のかたち', 'Your next trip deserves a plan that feels like you.': '次の旅は、あなたらしいプランで。', 'Unlock personalized, day-by-day itineraries made around your pace, interests, and budget.': 'ペースや興味、予算に合わせた日ごとの旅程を作成します。', 'Bespoke day-by-day itineraries shaped around your travel style': '旅のスタイルに合わせた日ごとのプラン', 'Restaurant, excursion, and stay recommendations': 'レストラン、ツアー、宿泊先のおすすめ', 'A practical booking hub for every itinerary': '旅程に必要な予約情報をまとめて管理', 'Secure checkout powered by Stripe': 'Stripeによる安全な決済', 'ANNUAL MEMBERSHIP': '年間メンバーシップ', ' / year': ' / 年', 'Create your account': 'アカウントを作成', 'I already have an account': 'すでにアカウントをお持ちの方', 'Manage existing billing': 'お支払いを管理', '04 / TRAVEL EXTRAS': '04 / 旅のサービス', 'The little details, taken care of.': '旅の細かな準備もおまかせ。', 'Useful options for before and during your trip.': '出発前や旅行中に役立つサービス。', 'ACTIVITIES & TOURS': 'アクティビティ・ツアー', 'LOCAL EXPERIENCES': '現地体験', 'AIRPORT TRANSFERS': '空港送迎', 'CITY TRANSFERS': '市内送迎', 'CAR RENTAL': 'レンタカー', 'MOBILE DATA': 'モバイルデータ', 'FLIGHT SUPPORT': 'フライトサポート', 'FLIGHTS': '航空券' },
-  ar: { 'A MORE THOUGHTFUL WAY TO TRAVEL': 'طريقة أكثر عناية للسفر', 'Your next trip deserves a plan that feels like you.': 'رحلتك القادمة تستحق خطة تناسبك.', 'Unlock personalized, day-by-day itineraries made around your pace, interests, and budget.': 'خطط يومية مخصصة تناسب إيقاعك واهتماماتك وميزانيتك.', 'Bespoke day-by-day itineraries shaped around your travel style': 'خطط يومية تناسب أسلوب سفرك', 'Restaurant, excursion, and stay recommendations': 'توصيات للمطاعم والرحلات والإقامة', 'A practical booking hub for every itinerary': 'مركز عملي لحجوزات كل رحلة', 'Secure checkout powered by Stripe': 'دفع آمن عبر Stripe', 'ANNUAL MEMBERSHIP': 'عضوية سنوية', ' / year': ' / سنة', 'Create your account': 'أنشئ حسابك', 'I already have an account': 'لدي حساب بالفعل', 'Manage existing billing': 'إدارة الاشتراك', '04 / TRAVEL EXTRAS': '04 / خدمات السفر', 'The little details, taken care of.': 'نهتم بالتفاصيل الصغيرة أيضًا.', 'Useful options for before and during your trip.': 'خيارات مفيدة قبل الرحلة وأثناءها.', 'ACTIVITIES & TOURS': 'الأنشطة والجولات', 'LOCAL EXPERIENCES': 'تجارب محلية', 'AIRPORT TRANSFERS': 'التوصيل من وإلى المطار', 'CITY TRANSFERS': 'التنقل داخل المدينة', 'CAR RENTAL': 'تأجير السيارات', 'MOBILE DATA': 'بيانات الهاتف', 'FLIGHT SUPPORT': 'مساعدة الرحلات', 'FLIGHTS': 'الرحلات الجوية' },
-}
-
-const membershipMessages: Partial<Record<Locale, Record<string, string>>> = {
-  it: {
-    'START YOUR MEMBERSHIP': 'INIZIA IL TUO ABBONAMENTO',
-    'No card needed to create an account.': 'Per creare un account non serve una carta.',
-    'Create an account, then choose your annual membership.': 'Crea un account, poi scegli l’abbonamento annuale.',
-    'Three months free, then €9.90 per year. The subscription renews annually unless cancelled.': 'Tre mesi gratis, poi 9,90 € all’anno. L’abbonamento si rinnova ogni anno salvo disdetta.',
-    'Start your 3-month free trial': 'Inizia la prova gratuita di 3 mesi',
-    'We could not verify your plan right now. Please try again shortly.': 'Non è stato possibile verificare il tuo abbonamento. Riprova tra poco.',
-    'Live Stripe checkout is not configured yet.': 'Il pagamento Stripe live non è ancora configurato.',
-  },
-  es: {
-    'START YOUR MEMBERSHIP': 'EMPIEZA TU SUSCRIPCIÓN',
-    'No card needed to create an account.': 'No necesitas tarjeta para crear una cuenta.',
-    'Create an account, then choose your annual membership.': 'Crea una cuenta y elige tu suscripción anual.',
-    'Three months free, then €9.90 per year. The subscription renews annually unless cancelled.': 'Tres meses gratis y después 9,90 € al año. La suscripción se renueva anualmente salvo que la canceles.',
-    'Start your 3-month free trial': 'Empieza tu prueba gratuita de 3 meses',
-    'We could not verify your plan right now. Please try again shortly.': 'No hemos podido verificar tu suscripción. Inténtalo de nuevo en breve.',
-    'Live Stripe checkout is not configured yet.': 'El pago con Stripe en modo real aún no está configurado.',
-  },
-  fr: {
-    'START YOUR MEMBERSHIP': 'DÉCOUVRIR L’ABONNEMENT',
-    'No card needed to create an account.': 'Aucune carte n’est nécessaire pour créer un compte.',
-    'Create an account, then choose your annual membership.': 'Créez un compte, puis choisissez votre abonnement annuel.',
-    'Three months free, then €9.90 per year. The subscription renews annually unless cancelled.': 'Trois mois offerts, puis 9,90 € par an. L’abonnement est renouvelé chaque année sauf résiliation.',
-    'Start your 3-month free trial': 'Commencer l’essai gratuit de 3 mois',
-    'We could not verify your plan right now. Please try again shortly.': 'Impossible de vérifier votre abonnement pour le moment. Réessayez bientôt.',
-    'Live Stripe checkout is not configured yet.': 'Le paiement Stripe en mode réel n’est pas encore configuré.',
-  },
-  de: {
-    'START YOUR MEMBERSHIP': 'MITGLIEDSCHAFT STARTEN',
-    'No card needed to create an account.': 'Für ein Konto ist keine Karte erforderlich.',
-    'Create an account, then choose your annual membership.': 'Erstelle ein Konto und wähle anschließend deine Jahresmitgliedschaft.',
-    'Three months free, then €9.90 per year. The subscription renews annually unless cancelled.': 'Drei Monate kostenlos, danach 9,90 € pro Jahr. Das Abo verlängert sich jährlich, sofern es nicht gekündigt wird.',
-    'Start your 3-month free trial': '3-monatigen Gratiszeitraum starten',
-    'We could not verify your plan right now. Please try again shortly.': 'Dein Abo konnte gerade nicht überprüft werden. Bitte versuche es gleich noch einmal.',
-    'Live Stripe checkout is not configured yet.': 'Stripe-Zahlungen im Live-Modus sind noch nicht eingerichtet.',
-  },
-  pt: {
-    'START YOUR MEMBERSHIP': 'COMECE SUA ASSINATURA',
-    'No card needed to create an account.': 'Não é necessário cartão para criar uma conta.',
-    'Create an account, then choose your annual membership.': 'Crie uma conta e escolha sua assinatura anual.',
-    'Three months free, then €9.90 per year. The subscription renews annually unless cancelled.': 'Três meses grátis e depois € 9,90 por ano. A assinatura é renovada anualmente, a menos que seja cancelada.',
-    'Start your 3-month free trial': 'Comece seu teste grátis de 3 meses',
-    'We could not verify your plan right now. Please try again shortly.': 'Não foi possível verificar sua assinatura agora. Tente novamente em breve.',
-    'Live Stripe checkout is not configured yet.': 'O pagamento Stripe em modo real ainda não está configurado.',
-  },
-  zh: {
-    'START YOUR MEMBERSHIP': '开通会员',
-    'No card needed to create an account.': '创建账户无需银行卡。',
-    'Create an account, then choose your annual membership.': '创建账户后，选择年度会员方案。',
-    'Three months free, then €9.90 per year. The subscription renews annually unless cancelled.': '前三个月免费，之后每年 €9.90。订阅将按年自动续订，除非取消。',
-    'Start your 3-month free trial': '开始 3 个月免费试用',
-    'We could not verify your plan right now. Please try again shortly.': '暂时无法验证你的订阅，请稍后重试。',
-    'Live Stripe checkout is not configured yet.': 'Stripe 实时支付尚未配置。',
-  },
-  ja: {
-    'START YOUR MEMBERSHIP': 'メンバーシップを始める',
-    'No card needed to create an account.': 'アカウント作成にカードは不要です。',
-    'Create an account, then choose your annual membership.': 'アカウントを作成し、年間メンバーシップを選択してください。',
-    'Three months free, then €9.90 per year. The subscription renews annually unless cancelled.': '最初の3か月は無料、その後は年額€9.90です。解約しない限り、毎年自動更新されます。',
-    'Start your 3-month free trial': '3か月間の無料トライアルを始める',
-    'We could not verify your plan right now. Please try again shortly.': '現在サブスクリプションを確認できません。しばらくしてから再度お試しください。',
-    'Live Stripe checkout is not configured yet.': 'Stripeの本番決済はまだ設定されていません。',
-  },
-  ar: {
-    'START YOUR MEMBERSHIP': 'ابدأ عضويتك',
-    'No card needed to create an account.': 'لا تحتاج إلى بطاقة لإنشاء حساب.',
-    'Create an account, then choose your annual membership.': 'أنشئ حسابًا ثم اختر عضويتك السنوية.',
-    'Three months free, then €9.90 per year. The subscription renews annually unless cancelled.': 'ثلاثة أشهر مجانًا، ثم 9.90 يورو سنويًا. يتجدد الاشتراك سنويًا ما لم يتم إلغاؤه.',
-    'Start your 3-month free trial': 'ابدأ الفترة التجريبية المجانية لمدة 3 أشهر',
-    'We could not verify your plan right now. Please try again shortly.': 'تعذر التحقق من اشتراكك الآن. يرجى المحاولة بعد قليل.',
-    'Live Stripe checkout is not configured yet.': 'لم يتم إعداد الدفع المباشر عبر Stripe بعد.',
-  },
+  es: { '04 / TRAVEL EXTRAS': '04 / EXTRAS DE VIAJE', 'The little details, taken care of.': 'Cuida también los pequeños detalles.', 'Useful options for before and during your trip.': 'Opciones útiles antes y durante tu viaje.', 'ACTIVITIES & TOURS': 'ACTIVIDADES Y TOURS', 'LOCAL EXPERIENCES': 'EXPERIENCIAS LOCALES', 'AIRPORT TRANSFERS': 'TRASLADOS AL AEROPUERTO', 'CITY TRANSFERS': 'TRASLADOS EN LA CIUDAD', 'CAR RENTAL': 'ALQUILER DE COCHES', 'MOBILE DATA': 'DATOS MÓVILES', 'FLIGHT SUPPORT': 'ASISTENCIA DE VUELO', 'FLIGHTS': 'VUELOS' },
+  fr: { '04 / TRAVEL EXTRAS': '04 / SERVICES DE VOYAGE', 'The little details, taken care of.': 'Les petits détails sont pris en charge.', 'Useful options for before and during your trip.': 'Des options utiles avant et pendant votre voyage.', 'ACTIVITIES & TOURS': 'ACTIVITÉS ET EXCURSIONS', 'LOCAL EXPERIENCES': 'EXPÉRIENCES LOCALES', 'AIRPORT TRANSFERS': 'TRANSFERTS AÉROPORT', 'CITY TRANSFERS': 'TRANSFERTS EN VILLE', 'CAR RENTAL': 'LOCATION DE VOITURE', 'MOBILE DATA': 'FORFAITS MOBILES', 'FLIGHT SUPPORT': 'ASSISTANCE AÉRIENNE', 'FLIGHTS': 'VOLS' },
+  de: { '04 / TRAVEL EXTRAS': '04 / REISE-EXTRAS', 'The little details, taken care of.': 'Auch an die kleinen Dinge ist gedacht.', 'Useful options for before and during your trip.': 'Nützliche Angebote vor und während deiner Reise.', 'ACTIVITIES & TOURS': 'AKTIVITÄTEN UND TOUREN', 'LOCAL EXPERIENCES': 'LOKALE ERLEBNISSE', 'AIRPORT TRANSFERS': 'FLUGHAFENTRANSFERS', 'CITY TRANSFERS': 'FAHRTEN IN DER STADT', 'CAR RENTAL': 'MIETWAGEN', 'MOBILE DATA': 'MOBILE DATEN', 'FLIGHT SUPPORT': 'FLUGUNTERSTÜTZUNG', 'FLIGHTS': 'FLÜGE' },
+  pt: { '04 / TRAVEL EXTRAS': '04 / EXTRAS DE VIAGEM', 'The little details, taken care of.': 'Os pequenos detalhes também estão resolvidos.', 'Useful options for before and during your trip.': 'Opções úteis antes e durante sua viagem.', 'ACTIVITIES & TOURS': 'ATIVIDADES E PASSEIOS', 'LOCAL EXPERIENCES': 'EXPERIÊNCIAS LOCAIS', 'AIRPORT TRANSFERS': 'TRASLADOS DO AEROPORTO', 'CITY TRANSFERS': 'TRASLADOS NA CIDADE', 'CAR RENTAL': 'ALUGUEL DE CARRO', 'MOBILE DATA': 'DADOS MÓVEIS', 'FLIGHT SUPPORT': 'SUPORTE DE VOOS', 'FLIGHTS': 'VOOS' },
+  zh: { '04 / TRAVEL EXTRAS': '04 / 旅行服务', 'The little details, taken care of.': '旅途细节，也为你安排妥当。', 'Useful options for before and during your trip.': '出发前和旅途中都实用的服务。', 'ACTIVITIES & TOURS': '活动与旅行团', 'LOCAL EXPERIENCES': '当地体验', 'AIRPORT TRANSFERS': '机场接送', 'CITY TRANSFERS': '城市接送', 'CAR RENTAL': '租车', 'MOBILE DATA': '移动数据', 'FLIGHT SUPPORT': '航班支持', 'FLIGHTS': '航班' },
+  ja: { '04 / TRAVEL EXTRAS': '04 / 旅のサービス', 'The little details, taken care of.': '旅の細かな準備もおまかせ。', 'Useful options for before and during your trip.': '出発前や旅行中に役立つサービス。', 'ACTIVITIES & TOURS': 'アクティビティ・ツアー', 'LOCAL EXPERIENCES': '現地体験', 'AIRPORT TRANSFERS': '空港送迎', 'CITY TRANSFERS': '市内送迎', 'CAR RENTAL': 'レンタカー', 'MOBILE DATA': 'モバイルデータ', 'FLIGHT SUPPORT': 'フライトサポート', 'FLIGHTS': '航空券' },
+  ar: { '04 / TRAVEL EXTRAS': '04 / خدمات السفر', 'The little details, taken care of.': 'نهتم بالتفاصيل الصغيرة أيضًا.', 'Useful options for before and during your trip.': 'خيارات مفيدة قبل الرحلة وأثناءها.', 'ACTIVITIES & TOURS': 'الأنشطة والجولات', 'LOCAL EXPERIENCES': 'تجارب محلية', 'AIRPORT TRANSFERS': 'التوصيل من وإلى المطار', 'CITY TRANSFERS': 'التنقل داخل المدينة', 'CAR RENTAL': 'تأجير السيارات', 'MOBILE DATA': 'بيانات الهاتف', 'FLIGHT SUPPORT': 'مساعدة الرحلات', 'FLIGHTS': 'الرحلات الجوية' },
 }
 
 const serviceMessages: Partial<Record<Locale, Record<string, string>>> = {
-  es: { 'Two months free from registration. No card is needed to start the trial. Add a payment method before it ends to continue at {price} per year; otherwise, the subscription ends.': 'Disfruta de dos meses gratis desde el registro. No necesitas tarjeta para iniciar la prueba. Añade un método de pago antes de que termine para continuar por {price} al año; de lo contrario, la suscripción finalizará.', "Your trip preferences are sent to Google's Gemini service to generate your itinerary. Payment details are handled by Stripe.": 'Tus preferencias se envían a Gemini de Google para crear el itinerario. Stripe gestiona los datos de pago.', 'Explore tours and activities for your trip.': 'Explora tours y actividades para tu viaje.', 'Discover activities and local experiences.': 'Descubre actividades y experiencias locales.', 'Arrange an airport transfer.': 'Organiza un traslado al aeropuerto.', 'Explore private transfer options.': 'Descubre opciones de traslado privado.', 'Explore car rental options at your destination.': 'Descubre opciones de alquiler de coches en tu destino.', 'Explore eSIM data plans before you travel.': 'Consulta planes de datos eSIM antes de viajar.', 'Find support for delayed or cancelled flights.': 'Encuentra ayuda para vuelos retrasados o cancelados.', 'Search for flights to your destination.': 'Busca vuelos a tu destino.', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': 'Algunos enlaces de reserva pueden ser de afiliados. Los proveedores determinan precios, disponibilidad y condiciones.' },
-  fr: { 'Two months free from registration. No card is needed to start the trial. Add a payment method before it ends to continue at {price} per year; otherwise, the subscription ends.': 'Deux mois offerts dès l’inscription, sans carte bancaire pour commencer. Ajoutez un moyen de paiement avant la fin de l’essai pour continuer à {price} par an ; sinon, l’abonnement prendra fin.', "Your trip preferences are sent to Google's Gemini service to generate your itinerary. Payment details are handled by Stripe.": 'Vos préférences de voyage sont transmises à Gemini de Google pour créer votre itinéraire. Stripe traite les paiements.', 'Explore tours and activities for your trip.': 'Découvrez des visites et activités pour votre voyage.', 'Discover activities and local experiences.': 'Découvrez des activités et expériences locales.', 'Arrange an airport transfer.': 'Organisez un transfert aéroport.', 'Explore private transfer options.': 'Découvrez des options de transfert privé.', 'Explore car rental options at your destination.': 'Découvrez les options de location de voiture à destination.', 'Explore eSIM data plans before you travel.': 'Découvrez les forfaits eSIM avant de partir.', 'Find support for delayed or cancelled flights.': 'Obtenez de l’aide en cas de vol retardé ou annulé.', 'Search for flights to your destination.': 'Recherchez des vols vers votre destination.', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': 'Certains liens de réservation peuvent être affiliés. Les fournisseurs fixent les prix, disponibilités et conditions.' },
-  de: { 'Two months free from registration. No card is needed to start the trial. Add a payment method before it ends to continue at {price} per year; otherwise, the subscription ends.': 'Ab der Registrierung sind zwei Monate kostenlos. Für den Testzeitraum ist keine Karte nötig. Füge vor Ablauf eine Zahlungsmethode hinzu, um für {price} pro Jahr fortzufahren; andernfalls endet das Abo.', "Your trip preferences are sent to Google's Gemini service to generate your itinerary. Payment details are handled by Stripe.": 'Deine Reisewünsche werden zur Erstellung des Reiseplans an Googles Gemini gesendet. Stripe verarbeitet die Zahlungsdaten.', 'Explore tours and activities for your trip.': 'Entdecke Touren und Aktivitäten für deine Reise.', 'Discover activities and local experiences.': 'Entdecke Aktivitäten und lokale Erlebnisse.', 'Arrange an airport transfer.': 'Organisiere einen Flughafentransfer.', 'Explore private transfer options.': 'Entdecke private Transfermöglichkeiten.', 'Explore car rental options at your destination.': 'Entdecke Mietwagenangebote an deinem Reiseziel.', 'Explore eSIM data plans before you travel.': 'Entdecke eSIM-Datentarife vor deiner Reise.', 'Find support for delayed or cancelled flights.': 'Finde Hilfe bei verspäteten oder annullierten Flügen.', 'Search for flights to your destination.': 'Suche Flüge zu deinem Reiseziel.', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': 'Einige Buchungslinks können Affiliate-Links sein. Preise, Verfügbarkeit und Bedingungen werden von den Anbietern festgelegt.' },
-  pt: { 'Two months free from registration. No card is needed to start the trial. Add a payment method before it ends to continue at {price} per year; otherwise, the subscription ends.': 'Dois meses grátis a partir do cadastro. Não é necessário cartão para iniciar o período de teste. Adicione uma forma de pagamento antes do fim para continuar por {price} ao ano; caso contrário, a assinatura será encerrada.', "Your trip preferences are sent to Google's Gemini service to generate your itinerary. Payment details are handled by Stripe.": 'Suas preferências são enviadas ao Gemini do Google para criar o roteiro. Os pagamentos são processados pelo Stripe.', 'Explore tours and activities for your trip.': 'Explore passeios e atividades para sua viagem.', 'Discover activities and local experiences.': 'Descubra atividades e experiências locais.', 'Arrange an airport transfer.': 'Organize um traslado do aeroporto.', 'Explore private transfer options.': 'Veja opções de traslado privativo.', 'Explore car rental options at your destination.': 'Veja opções de aluguel de carros no destino.', 'Explore eSIM data plans before you travel.': 'Conheça os planos de dados eSIM antes de viajar.', 'Find support for delayed or cancelled flights.': 'Encontre suporte para voos atrasados ou cancelados.', 'Search for flights to your destination.': 'Pesquise voos para seu destino.', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': 'Alguns links de reserva podem ser afiliados. Preços, disponibilidade e condições são definidos pelos fornecedores.' },
-  zh: { 'Two months free from registration. No card is needed to start the trial. Add a payment method before it ends to continue at {price} per year; otherwise, the subscription ends.': '注册后可免费试用两个月，开始试用无需银行卡。试用结束前添加付款方式，即可按每年 {price} 继续订阅；否则订阅将结束。', "Your trip preferences are sent to Google's Gemini service to generate your itinerary. Payment details are handled by Stripe.": '你的旅行偏好将发送至 Google Gemini 以生成行程。付款信息由 Stripe 处理。', 'Explore tours and activities for your trip.': '探索旅程中的导览和活动。', 'Discover activities and local experiences.': '发现当地活动与体验。', 'Arrange an airport transfer.': '安排机场接送。', 'Explore private transfer options.': '查看私人接送服务。', 'Explore car rental options at your destination.': '查看目的地租车服务。', 'Explore eSIM data plans before you travel.': '出行前了解 eSIM 流量套餐。', 'Find support for delayed or cancelled flights.': '获取航班延误或取消的帮助。', 'Search for flights to your destination.': '搜索前往目的地的航班。', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': '部分预订链接可能为联盟链接。价格、库存和预订条款由服务提供商决定。' },
-  ja: { 'Two months free from registration. No card is needed to start the trial. Add a payment method before it ends to continue at {price} per year; otherwise, the subscription ends.': '登録から2か月間無料でご利用いただけます。お試し開始時にカードは不要です。継続する場合は終了前にお支払い方法を追加してください。年額は{price}です。追加がない場合、購読は終了します。', "Your trip preferences are sent to Google's Gemini service to generate your itinerary. Payment details are handled by Stripe.": '旅行の希望は旅程作成のためGoogle Geminiに送信されます。お支払い情報はStripeが処理します。', 'Explore tours and activities for your trip.': '旅行先のツアーやアクティビティを探す。', 'Discover activities and local experiences.': '現地のアクティビティや体験を見つける。', 'Arrange an airport transfer.': '空港送迎を手配する。', 'Explore private transfer options.': 'プライベート送迎を探す。', 'Explore car rental options at your destination.': '旅行先のレンタカーを探す。', 'Explore eSIM data plans before you travel.': '出発前にeSIMのデータプランを確認する。', 'Find support for delayed or cancelled flights.': '遅延・欠航時のサポートを探す。', 'Search for flights to your destination.': '目的地までの航空券を検索する。', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': '予約リンクにはアフィリエイトリンクが含まれる場合があります。価格、空き状況、予約条件は各サービス提供元が定めます。' },
-  ar: { 'Two months free from registration. No card is needed to start the trial. Add a payment method before it ends to continue at {price} per year; otherwise, the subscription ends.': 'شهران مجانيان من تاريخ التسجيل، ولا تحتاج إلى بطاقة لبدء التجربة. أضف وسيلة دفع قبل انتهائها للاستمرار مقابل {price} سنويًا؛ وإلا سينتهي الاشتراك.', "Your trip preferences are sent to Google's Gemini service to generate your itinerary. Payment details are handled by Stripe.": 'تُرسل تفضيلات رحلتك إلى Gemini من Google لإنشاء خط السير. ويتولى Stripe معالجة بيانات الدفع.', 'Explore tours and activities for your trip.': 'اكتشف الجولات والأنشطة لرحلتك.', 'Discover activities and local experiences.': 'اكتشف الأنشطة والتجارب المحلية.', 'Arrange an airport transfer.': 'رتب خدمة النقل من المطار.', 'Explore private transfer options.': 'اكتشف خيارات النقل الخاص.', 'Explore car rental options at your destination.': 'اكتشف خيارات استئجار السيارات في وجهتك.', 'Explore eSIM data plans before you travel.': 'اكتشف باقات eSIM قبل السفر.', 'Find support for delayed or cancelled flights.': 'ابحث عن مساعدة للرحلات المتأخرة أو الملغاة.', 'Search for flights to your destination.': 'ابحث عن رحلات جوية إلى وجهتك.', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': 'قد تكون بعض روابط الحجز تابعة لشركاء. يحدد مقدمو الخدمة الأسعار والتوافر وشروط الحجز.' },
+  es: { 'Explore tours and activities for your trip.': 'Explora tours y actividades para tu viaje.', 'Discover activities and local experiences.': 'Descubre actividades y experiencias locales.', 'Arrange an airport transfer.': 'Organiza un traslado al aeropuerto.', 'Explore private transfer options.': 'Descubre opciones de traslado privado.', 'Explore car rental options at your destination.': 'Descubre opciones de alquiler de coches en tu destino.', 'Explore eSIM data plans before you travel.': 'Consulta planes de datos eSIM antes de viajar.', 'Find support for delayed or cancelled flights.': 'Encuentra ayuda para vuelos retrasados o cancelados.', 'Search for flights to your destination.': 'Busca vuelos a tu destino.', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': 'Algunos enlaces de reserva pueden ser de afiliados. Los proveedores determinan precios, disponibilidad y condiciones.' },
+  fr: { 'Explore tours and activities for your trip.': 'Découvrez des visites et activités pour votre voyage.', 'Discover activities and local experiences.': 'Découvrez des activités et expériences locales.', 'Arrange an airport transfer.': 'Organisez un transfert aéroport.', 'Explore private transfer options.': 'Découvrez des options de transfert privé.', 'Explore car rental options at your destination.': 'Découvrez les options de location de voiture à destination.', 'Explore eSIM data plans before you travel.': 'Découvrez les forfaits eSIM avant de partir.', 'Find support for delayed or cancelled flights.': 'Obtenez de l’aide en cas de vol retardé ou annulé.', 'Search for flights to your destination.': 'Recherchez des vols vers votre destination.', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': 'Certains liens de réservation peuvent être affiliés. Les fournisseurs fixent les prix, disponibilités et conditions.' },
+  de: { 'Explore tours and activities for your trip.': 'Entdecke Touren und Aktivitäten für deine Reise.', 'Discover activities and local experiences.': 'Entdecke Aktivitäten und lokale Erlebnisse.', 'Arrange an airport transfer.': 'Organisiere einen Flughafentransfer.', 'Explore private transfer options.': 'Entdecke private Transfermöglichkeiten.', 'Explore car rental options at your destination.': 'Entdecke Mietwagenangebote an deinem Reiseziel.', 'Explore eSIM data plans before you travel.': 'Entdecke eSIM-Datentarife vor deiner Reise.', 'Find support for delayed or cancelled flights.': 'Finde Hilfe bei verspäteten oder annullierten Flügen.', 'Search for flights to your destination.': 'Suche Flüge zu deinem Reiseziel.', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': 'Einige Buchungslinks können Affiliate-Links sein. Preise, Verfügbarkeit und Bedingungen werden von den Anbietern festgelegt.' },
+  pt: { 'Explore tours and activities for your trip.': 'Explore passeios e atividades para sua viagem.', 'Discover activities and local experiences.': 'Descubra atividades e experiências locais.', 'Arrange an airport transfer.': 'Organize um traslado do aeroporto.', 'Explore private transfer options.': 'Veja opções de traslado privativo.', 'Explore car rental options at your destination.': 'Veja opções de aluguel de carros no destino.', 'Explore eSIM data plans before you travel.': 'Conheça os planos de dados eSIM antes de viajar.', 'Find support for delayed or cancelled flights.': 'Encontre suporte para voos atrasados ou cancelados.', 'Search for flights to your destination.': 'Pesquise voos para seu destino.', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': 'Alguns links de reserva podem ser afiliados. Preços, disponibilidade e condições são definidos pelos fornecedores.' },
+  zh: { 'Explore tours and activities for your trip.': '探索旅程中的导览和活动。', 'Discover activities and local experiences.': '发现当地活动与体验。', 'Arrange an airport transfer.': '安排机场接送。', 'Explore private transfer options.': '查看私人接送服务。', 'Explore car rental options at your destination.': '查看目的地租车服务。', 'Explore eSIM data plans before you travel.': '出行前了解 eSIM 流量套餐。', 'Find support for delayed or cancelled flights.': '获取航班延误或取消的帮助。', 'Search for flights to your destination.': '搜索前往目的地的航班。', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': '部分预订链接可能为联盟链接。价格、库存和预订条款由服务提供商决定。' },
+  ja: { 'Explore tours and activities for your trip.': '旅行先のツアーやアクティビティを探す。', 'Discover activities and local experiences.': '現地のアクティビティや体験を見つける。', 'Arrange an airport transfer.': '空港送迎を手配する。', 'Explore private transfer options.': 'プライベート送迎を探す。', 'Explore car rental options at your destination.': '旅行先のレンタカーを探す。', 'Explore eSIM data plans before you travel.': '出発前にeSIMのデータプランを確認する。', 'Find support for delayed or cancelled flights.': '遅延・欠航時のサポートを探す。', 'Search for flights to your destination.': '目的地までの航空券を検索する。', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': '予約リンクにはアフィリエイトリンクが含まれる場合があります。価格、空き状況、予約条件は各サービス提供元が定めます。' },
+  ar: { 'Explore tours and activities for your trip.': 'اكتشف الجولات والأنشطة لرحلتك.', 'Discover activities and local experiences.': 'اكتشف الأنشطة والتجارب المحلية.', 'Arrange an airport transfer.': 'رتب خدمة النقل من المطار.', 'Explore private transfer options.': 'اكتشف خيارات النقل الخاص.', 'Explore car rental options at your destination.': 'اكتشف خيارات استئجار السيارات في وجهتك.', 'Explore eSIM data plans before you travel.': 'اكتشف باقات eSIM قبل السفر.', 'Find support for delayed or cancelled flights.': 'ابحث عن مساعدة للرحلات المتأخرة أو الملغاة.', 'Search for flights to your destination.': 'ابحث عن رحلات جوية إلى وجهتك.', 'Some booking links may be affiliate links. Prices, availability and booking terms are controlled by providers.': 'قد تكون بعض روابط الحجز تابعة لشركاء. يحدد مقدمو الخدمة الأسعار والتوافر وشروط الحجز.' },
 }
 
 export function resolveLocale(value?: string | null): Locale {
@@ -407,7 +367,7 @@ export function resolveLocale(value?: string | null): Locale {
 }
 
 export function translate(locale: Locale, message: string, values: TranslationValues = {}) {
-  const template = membershipMessages[locale]?.[message] ?? (locale === 'it'
+  const template = (locale === 'it'
     ? italianMessages[message] ?? message
     : serviceMessages[locale]?.[message] ?? accountMessages[locale]?.[message] ?? plannerMessages[locale]?.[message] ?? coreMessages[locale]?.[message] ?? message)
 
