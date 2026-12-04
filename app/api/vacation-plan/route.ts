@@ -76,6 +76,59 @@ function mergePlanChunks(chunks: PlanChunk[]): PlanChunk {
   }
 }
 
+const PLAN_MODEL = 'gemini-3.1-flash-lite'
+const PLAN_TIMEOUT_MS = 50_000
+const PLAN_MAX_RETRIES = 2
+
+type PlanFailureKind = 'quota' | 'timeout' | 'busy' | 'configuration' | 'truncated' | 'unknown'
+
+function errorField(error: unknown, field: 'statusCode' | 'finishReason') {
+  return (error as Record<string, unknown> | null | undefined)?.[field]
+}
+
+function classifyPlanError(error: unknown): PlanFailureKind {
+  const name = error instanceof Error ? error.name : ''
+  const message = error instanceof Error ? error.message : ''
+  const statusCode = errorField(error, 'statusCode')
+  if (name === 'TruncatedPlanError') return 'truncated'
+  if (name === 'TimeoutError' || name === 'AbortError' || statusCode === 408 || statusCode === 504) return 'timeout'
+  if (statusCode === 429 || /RESOURCE_EXHAUSTED|quota|rate limit/i.test(message)) return 'quota'
+  if (statusCode === 401 || statusCode === 403 || statusCode === 404 || /API_KEY_INVALID|API key not valid|unauthenticated|is not found/i.test(message)) return 'configuration'
+  if (statusCode === 500 || statusCode === 503 || /overloaded|unavailable/i.test(message)) return 'busy'
+  return 'unknown'
+}
+
+function planFailureResponse(kind: PlanFailureKind, localized: (english: string, italian: string) => string) {
+  switch (kind) {
+    case 'quota':
+      return NextResponse.json({
+        error: localized('Gemini free-tier quota reached. Please wait before trying again.', 'Hai raggiunto il limite gratuito di Gemini. Attendi prima di riprovare.'),
+        helpUrl: 'https://ai.google.dev/gemini-api/docs/rate-limits',
+      }, { status: 429 })
+    case 'timeout':
+      return NextResponse.json({
+        error: localized('Creating the plan took too long. Try fewer days and try again.', 'La creazione dell’itinerario ha impiegato troppo tempo. Prova con meno giorni e riprova.'),
+      }, { status: 504 })
+    case 'busy':
+      return NextResponse.json({
+        error: localized('Gemini is busy right now. Please try again in a few minutes.', 'Gemini è occupato in questo momento. Riprova tra qualche minuto.'),
+      }, { status: 503 })
+    case 'configuration':
+      return NextResponse.json({
+        error: localized('The plan service is misconfigured. Check the Gemini API key and model access.', 'Il servizio itinerari non è configurato correttamente. Controlla la chiave API di Gemini e l’accesso al modello.'),
+        helpUrl: 'https://aistudio.google.com/apikey',
+      }, { status: 500 })
+    case 'truncated':
+      return NextResponse.json({
+        error: localized('The plan was too long for one response. Try fewer days.', 'L’itinerario è risultato troppo lungo per una sola risposta. Prova con meno giorni.'),
+      }, { status: 502 })
+    case 'unknown':
+      return NextResponse.json({
+        error: localized('Gemini could not complete this vacation plan. Please try again.', 'Gemini non è riuscito a creare l’itinerario. Riprova.'),
+      }, { status: 502 })
+  }
+}
+
 export async function POST(request: Request) {
   let input: Record<string, unknown>
   try { input = await request.json() } catch { return NextResponse.json({ error: 'Please submit valid trip preferences.' }, { status: 400 }) }
@@ -132,44 +185,54 @@ export async function POST(request: Request) {
     const planChunks = await Promise.all(chunkSizes.map(async (chunkDuration, chunkIndex) => {
       const firstDay = chunkIndex * 5 + 1
       const lastDay = firstDay + chunkDuration - 1
-      const { output } = await generateText({
-        model: google('gemini-3.1-flash-lite'),
+      const startedAt = Date.now()
+      const result = await generateText({
+        model: google(PLAN_MODEL),
         output: Output.object({ schema: planSchema(chunkDuration), name: `vacation_plan_chunk_${chunkIndex + 1}` }),
         temperature: 0.55,
-        maxOutputTokens: chunkDuration >= 5 ? 6144 : 8192,
+        maxOutputTokens: 12288,
+        maxRetries: PLAN_MAX_RETRIES,
+        abortSignal: AbortSignal.timeout(PLAN_TIMEOUT_MS),
         prompt: `You are a meticulous independent AI travel planner. Create a coherent high-quality vacation for the traveler below. This request covers days ${firstDay}-${lastDay} of a ${duration}-day trip. Return exactly ${chunkDuration} itinerary days, in order, with 2-3 real, distinctive activities per day and sensible geographic grouping. Keep activity descriptions concise but useful, and make this segment feel like a continuation of the full trip rather than a separate vacation. All general advice, restaurants, excursions and the budget must be appropriate to the complete ${duration}-day trip. Name only real places and restaurants you are reasonably confident exist; do not claim live availability or fabricate opening hours, prices, transit timetables, or booking status. Restaurant recommendations must be recognizable real venues only when confident; otherwise make the name explicitly cuisine-and-area based. Explain why each choice fits. Include practical hotel-area advice, transport, and an estimated per-person budget appropriate to budget and the complete trip duration. Clearly label estimates and exclusions. Adapt to travelers, dates, interests, style and budget. ${needsGuidance} Mention reasonable assumptions briefly. For every activity, add gettingThere with practical, approximate advice for reaching that specific place from the previous stop. Do not invent route durations, live transit departures, exact fares, or service availability. State when advice is general and recommend checking a live map or official transit source. For travelEssentials, cover local transport options, payment/currency, connectivity, safety, accessibility, and 2-5 things worth booking ahead. Avoid unsupported destination-specific claims; say what the traveler should verify. Write the complete plan in polished, warm ${responseLanguage}. Preserve proper names of places and venues.\n\nTraveler preferences: ${JSON.stringify({ origin, destination, durationDays: duration, travelers, budget, travelStyles, interests, dates, additionalNeeds: needs })}`,
       })
-      return output as PlanChunk
+      console.info('[v0] vacation-plan chunk', {
+        chunk: chunkIndex + 1,
+        days: chunkDuration,
+        model: PLAN_MODEL,
+        durationMs: Date.now() - startedAt,
+        finishReason: result.finishReason,
+        outputTokens: result.usage?.outputTokens,
+      })
+      if (result.finishReason === 'length') {
+        const truncated = new Error('Plan output was truncated')
+        truncated.name = 'TruncatedPlanError'
+        throw truncated
+      }
+      return result.output as PlanChunk
     }))
     const output = mergePlanChunks(planChunks)
     const { location } = output
-    const cityCenter = await findCityCenter(location.cityEn, location.countryEn)
-    const cityPhoto = await findPlacePhoto(`${location.cityEn}, ${location.countryEn}`, location.cityEn, cityCenter)
+    const cityCenter = await findCityCenter(location.cityEn, location.countryEn).catch(() => null)
+    const cityPhoto = await findPlacePhoto(`${location.cityEn}, ${location.countryEn}`, location.cityEn, cityCenter).catch(() => null)
     const days = await Promise.all(output.days.map(async (day) => {
       const stopPhotos = await Promise.all(day.activities.map((activity) => findPlacePhoto(
         activity.photoQuery || `${activity.place}, ${location.cityEn}, ${location.countryEn}`,
         location.cityEn,
         cityCenter,
-      )))
+      ).catch(() => null)))
       return { ...day, photos: uniquePhotos([...stopPhotos, cityPhoto]) }
     }))
     return NextResponse.json({ plan: { ...output, days, cityPhoto } }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
-    console.error('[v0] Unable to build vacation plan:', error)
-    const message = error instanceof Error ? error.message : ''
-    const quotaExceeded = /429|RESOURCE_EXHAUSTED|quota|rate limit/i.test(message)
-    const invalidKey = /API_KEY_INVALID|API key not valid|unauthenticated|401/i.test(message)
-    return NextResponse.json({
-      error: quotaExceeded
-        ? localized('Gemini free-tier quota reached. Please wait before trying again.', 'Hai raggiunto il limite gratuito di Gemini. Attendi prima di riprovare.')
-        : invalidKey
-          ? localized('Gemini rejected the API key. Check your Google AI Studio key and try again.', 'Gemini non ha accettato la chiave API. Controlla la chiave Google AI Studio e riprova.')
-          : localized('Gemini could not complete this vacation plan. Please try again.', 'Gemini non è riuscito a creare l’itinerario. Riprova.'),
-      ...(quotaExceeded
-        ? { helpUrl: 'https://ai.google.dev/gemini-api/docs/rate-limits' }
-        : invalidKey
-          ? { helpUrl: 'https://aistudio.google.com/apikey' }
-          : {}),
-    }, { status: quotaExceeded ? 429 : invalidKey ? 401 : 502 })
+    const kind = classifyPlanError(error)
+    console.error('[v0] vacation-plan failed', {
+      kind,
+      model: PLAN_MODEL,
+      errorName: error instanceof Error ? error.name : typeof error,
+      statusCode: errorField(error, 'statusCode'),
+      finishReason: errorField(error, 'finishReason'),
+      message: error instanceof Error ? error.message.slice(0, 200) : '',
+    })
+    return planFailureResponse(kind, localized)
   }
 }
