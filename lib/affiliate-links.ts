@@ -24,7 +24,7 @@ type PartnerConfig = {
   genericUrl: string
   /**
    * Target URL, editable per partner. Placeholders: {origin_iata}, {destination_iata},
-   * {depart_ddmm}, {return_ddmm}, {adults}, {destination}, {destination_en}.
+   * {depart_ddmm}, {return_ddmm}, {adults}, {destination}, {destination_en}, {country_slug}.
    * Values are URL-encoded automatically.
    */
   urlTemplate: string
@@ -85,7 +85,7 @@ export const partnerConfigs: Record<PartnerId, PartnerConfig> = {
     description: 'Explore eSIM data plans before you travel.',
     tracking: { campaignId: '541', partnerId: '8310' },
     genericUrl: 'https://www.airalo.com/',
-    urlTemplate: 'https://www.airalo.com/search?query={destination}',
+    urlTemplate: 'https://www.airalo.com/{country_slug}-esim',
   },
   airhelp: {
     name: 'AirHelp',
@@ -105,7 +105,38 @@ export const partnerConfigs: Record<PartnerId, PartnerConfig> = {
   },
 }
 
+export type ItineraryPlace = { cityEn: string; countryEn: string }
+
+/**
+ * Brief used for partner links. The itinerary's destination replaces the form's so links follow the plan.
+ * Without an itinerary the destination is cleared, and every partner falls back to its generic page.
+ */
+export function partnerBrief(brief: TripBrief, itinerary: ItineraryPlace | null | undefined): TripBrief {
+  if (!itinerary?.cityEn) return { ...brief, destination: null }
+
+  return {
+    ...brief,
+    destination: {
+      name: itinerary.cityEn,
+      nameEn: itinerary.cityEn,
+      country: itinerary.countryEn,
+      countryEn: itinerary.countryEn,
+      iata: brief.destination?.iata ?? '',
+    },
+  }
+}
+
 type TemplateValues = Record<string, string | number | null | undefined>
+
+function toSlug(value: string | undefined) {
+  return (value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
 
 /** Returns null when the template references a value that is missing, so the caller can use the generic link. */
 function fillTemplate(template: string, values: TemplateValues) {
@@ -138,11 +169,18 @@ export function buildPartnerHref(partnerId: PartnerId, brief: TripBrief, subId: 
     adults: brief.travelers,
     destination: destination?.name,
     destination_en: destination?.nameEn ?? destination?.name,
+    country_slug: toSlug(destination?.countryEn),
   }) ?? partner.genericUrl
 
-  if (!partner.tracking) return targetUrl
+  const href = partner.tracking
+    ? `https://tp.media/r?campaign_id=${partner.tracking.campaignId}&marker=${TP_MARKER}.${subId}&p=${partner.tracking.partnerId}&trs=${TP_TRS}&u=${encodeURIComponent(targetUrl)}`
+    : targetUrl
 
-  return `https://tp.media/r?campaign_id=${partner.tracking.campaignId}&marker=${TP_MARKER}.${subId}&p=${partner.tracking.partnerId}&trs=${TP_TRS}&u=${encodeURIComponent(targetUrl)}`
+  if (process.env.NODE_ENV === 'development') {
+    console.log('[v0] partner link', { partnerId, subId, href })
+  }
+
+  return href
 }
 
 export function buildAffiliateLinks(brief: TripBrief, subId: string): Record<PartnerId, string> {
