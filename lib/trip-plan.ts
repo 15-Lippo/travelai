@@ -1,3 +1,16 @@
+export type TripPhoto = {
+  url: string
+  sourceUrl: string
+  author: string
+  license: string
+  attribution: string
+}
+
+export type TripLocation = {
+  cityEn: string
+  countryEn: string
+}
+
 export type TripActivity = {
   time: string
   title: string
@@ -5,12 +18,14 @@ export type TripActivity = {
   details: string
   duration: string
   gettingThere: string
+  photoQuery?: string
 }
 
 export type TripDay = {
   title: string
   theme: string
   activities: TripActivity[]
+  photos?: TripPhoto[]
 }
 
 export type TripRestaurant = {
@@ -47,6 +62,8 @@ export type TripPlan = {
     accessibility: string
     bookAhead: string[]
   }
+  location?: TripLocation
+  cityPhoto?: TripPhoto | null
 }
 
 export function isTripPlan(value: unknown): value is TripPlan {

@@ -3,6 +3,7 @@ export type Place = {
   country: string
   iata: string
   nameEn?: string
+  countryEn?: string
 }
 
 export type TripBrief = {
@@ -73,4 +74,31 @@ export function formatTripDates(departureDate: string, returnDate: string, local
   }
 
   return `${format(departureDate, { day: 'numeric', month: 'short' })} – ${format(returnDate, { day: 'numeric', month: 'short' })}`
+}
+
+function isPlace(value: unknown): value is Place {
+  if (typeof value !== 'object' || value === null) return false
+  const place = value as Partial<Record<keyof Place, unknown>>
+  return typeof place.name === 'string' && typeof place.country === 'string' && typeof place.iata === 'string'
+}
+
+/**
+ * Restores the brief saved with a trip. Older saves kept only the dates,
+ * so the trip's destination name stands in for the missing place.
+ */
+export function parseStoredBrief(value: unknown, fallbackDestination: string): TripBrief {
+  const stored = (typeof value === 'object' && value !== null ? value : {}) as Partial<Record<keyof TripBrief, unknown>>
+  const travelers = typeof stored.travelers === 'number' && Number.isInteger(stored.travelers) && stored.travelers > 0
+    ? stored.travelers
+    : emptyTripBrief.travelers
+
+  return {
+    origin: isPlace(stored.origin) ? stored.origin : null,
+    destination: isPlace(stored.destination)
+      ? stored.destination
+      : fallbackDestination ? { name: fallbackDestination, country: '', iata: '' } : null,
+    departureDate: typeof stored.departureDate === 'string' ? stored.departureDate : '',
+    returnDate: typeof stored.returnDate === 'string' ? stored.returnDate : '',
+    travelers,
+  }
 }

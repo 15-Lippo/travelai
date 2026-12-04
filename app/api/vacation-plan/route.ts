@@ -3,6 +3,7 @@ import { generateText, Output } from 'ai'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { resolveLocale, translate, type Locale } from '@/lib/i18n'
+import { findCityCenter, findPlacePhoto, uniquePhotos } from '@/lib/place-photos'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -14,6 +15,7 @@ const activitySchema = z.object({
   details: z.string(),
   duration: z.string(),
   gettingThere: z.string(),
+  photoQuery: z.string().describe('English Wikipedia article name of this exact place, then city and country, e.g. "Larnaca Salt Lake, Larnaca, Cyprus"'),
 })
 const daySchema = z.object({ title: z.string(), theme: z.string(), activities: z.array(activitySchema).min(2).max(3) })
 const restaurantSchema = z.object({ name: z.string(), cuisine: z.string(), whyItFits: z.string(), priceLevel: z.string(), area: z.string() })
@@ -26,8 +28,13 @@ const travelEssentialsSchema = z.object({
   accessibility: z.string(),
   bookAhead: z.array(z.string()).min(2).max(5),
 })
+const locationSchema = z.object({
+  cityEn: z.string().describe('English name of the destination city or main area, e.g. "Larnaca"'),
+  countryEn: z.string().describe('English name of the country, e.g. "Cyprus"'),
+})
 const planSchema = (duration: number) => z.object({
   headline: z.string(), overview: z.string(), destinationFit: z.string(), bestTimeNote: z.string(),
+  location: locationSchema,
   days: z.array(daySchema).length(duration),
   restaurants: z.array(restaurantSchema).min(3).max(5),
   excursions: z.array(excursionSchema).min(2).max(4),
@@ -67,60 +74,6 @@ function mergePlanChunks(chunks: PlanChunk[]): PlanChunk {
     excursions: dedupeByName(chunks.flatMap((chunk) => chunk.excursions)).slice(0, 4),
     budgetBreakdown: Array.from(budgetByCategory.values()).slice(0, 7),
   }
-}
-
-async function findWikimediaPhoto(query: string) {
-  const searchQueries = [query, `${query} landmark`, `${query} city`]
-
-  for (const searchQuery of searchQueries) {
-    try {
-      const params = new URLSearchParams({
-        action: 'query', generator: 'search', gsrsearch: `filetype:bitmap ${searchQuery}`, gsrnamespace: '6', gsrwhat: 'text', gsrlimit: '5',
-        prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '1200', format: 'json', origin: '*',
-      })
-      const response = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
-        headers: { 'User-Agent': 'TravelAI vacation planner/1.0 (place photo lookup)' },
-        next: { revalidate: 86400 },
-        signal: AbortSignal.timeout(2500),
-      })
-      if (!response.ok) continue
-
-      const data = await response.json()
-      const pages = Object.values(data?.query?.pages ?? {}) as Array<{
-        title?: string
-        imageinfo?: Array<{
-          thumburl?: string
-          url?: string
-          descriptionurl?: string
-          extmetadata?: Record<string, { value?: string }>
-        }>
-      }>
-
-      for (const page of pages) {
-        const image = page?.imageinfo?.[0]
-        const candidateUrl = image?.thumburl || image?.url
-        if (!candidateUrl) continue
-
-        const normalizedUrl = candidateUrl.startsWith('//') ? `https:${candidateUrl}` : candidateUrl
-        let parsedUrl: URL
-        try { parsedUrl = new URL(normalizedUrl) } catch { continue }
-        if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.pathname.toLowerCase().endsWith('.svg')) continue
-
-        const artist = image?.extmetadata?.Artist?.value?.replace(/<[^>]*>/g, '').slice(0, 180) || 'Wikimedia Commons contributor'
-        const license = image?.extmetadata?.LicenseShortName?.value?.replace(/<[^>]*>/g, '').slice(0, 80) || 'Wikimedia Commons'
-        const sourceUrl = image?.descriptionurl
-        return {
-          url: parsedUrl.href,
-          attribution: `${artist} · ${license}`,
-          sourceUrl: sourceUrl?.startsWith('https://') ? sourceUrl : `https://commons.wikimedia.org/wiki/${encodeURIComponent(page?.title || '')}`,
-        }
-      }
-    } catch {
-      continue
-    }
-  }
-
-  return null
 }
 
 export async function POST(request: Request) {
@@ -189,15 +142,18 @@ export async function POST(request: Request) {
       return output as PlanChunk
     }))
     const output = mergePlanChunks(planChunks)
-    const searchedPhotoDays = await Promise.all(output.days.map(async (day) => {
-      const photo = await findWikimediaPhoto(`${day.activities[0]?.place || day.title} ${destination}`)
-      return { ...day, photo }
+    const { location } = output
+    const cityCenter = await findCityCenter(location.cityEn, location.countryEn)
+    const cityPhoto = await findPlacePhoto(`${location.cityEn}, ${location.countryEn}`, location.cityEn, cityCenter)
+    const days = await Promise.all(output.days.map(async (day) => {
+      const stopPhotos = await Promise.all(day.activities.map((activity) => findPlacePhoto(
+        activity.photoQuery || `${activity.place}, ${location.cityEn}, ${location.countryEn}`,
+        location.cityEn,
+        cityCenter,
+      )))
+      return { ...day, photos: uniquePhotos([...stopPhotos, cityPhoto]) }
     }))
-    const destinationPhoto = searchedPhotoDays.some((day) => !day.photo)
-      ? await findWikimediaPhoto(destination)
-      : null
-    const photoDays = searchedPhotoDays.map((day) => ({ ...day, photo: day.photo || destinationPhoto }))
-    return NextResponse.json({ plan: { ...output, days: photoDays } }, { headers: { 'Cache-Control': 'no-store' } })
+    return NextResponse.json({ plan: { ...output, days, cityPhoto } }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
     console.error('[v0] Unable to build vacation plan:', error)
     const message = error instanceof Error ? error.message : ''
