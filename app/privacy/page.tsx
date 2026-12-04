@@ -13,8 +13,8 @@ export default function PrivacyPage() {
 
       <h2>1. Titolare del trattamento</h2>
       <p>
-        Titolare del trattamento: <LegalPlaceholder>[NOME DEL TITOLARE]</LegalPlaceholder>, <LegalPlaceholder>[INDIRIZZO]</LegalPlaceholder>.
-        Contatto per la privacy: <LegalPlaceholder>[EMAIL DI CONTATTO]</LegalPlaceholder>.
+        Titolare del trattamento: Francesco Lippo, <LegalPlaceholder>[INDIRIZZO]</LegalPlaceholder>.
+        Contatto per la privacy: <a href="mailto:lippo.f80@gmail.com">lippo.f80@gmail.com</a>.
       </p>
 
       <h2>2. Dati che trattiamo</h2>
@@ -59,12 +59,12 @@ export default function PrivacyPage() {
 
       <h2>7. I tuoi diritti</h2>
       <p>
-        Puoi chiedere accesso, rettifica, cancellazione, limitazione od opposizione al trattamento e portabilità dei dati, scrivendo a <LegalPlaceholder>[EMAIL DI CONTATTO]</LegalPlaceholder>.
+        Puoi chiedere accesso, rettifica, cancellazione, limitazione od opposizione al trattamento e portabilità dei dati, scrivendo a <a href="mailto:lippo.f80@gmail.com">lippo.f80@gmail.com</a>.
         Hai inoltre diritto di proporre reclamo all’autorità di controllo competente, in Italia il Garante per la protezione dei dati personali.
       </p>
 
       <h2>8. Aggiornamenti</h2>
-      <p>Questa informativa può essere aggiornata. Ultimo aggiornamento: <LegalPlaceholder>[DATA]</LegalPlaceholder>.</p>
+      <p>Questa informativa può essere aggiornata. Ultimo aggiornamento: 4 dicembre 2026.</p>
     </LegalPage>
   )
 }

@@ -29,7 +29,11 @@ export default function CookiePage() {
       </p>
 
       <h2>Contatti</h2>
-      <p>Per domande sui cookie scrivi alla pagina <a href="/contatti">Contatti</a>.</p>
+      <p>
+        Titolare del trattamento: Francesco Lippo. Per domande sui cookie scrivi a <a href="mailto:lippo.f80@gmail.com">lippo.f80@gmail.com</a>, oppure usa la pagina <a href="/contatti">Contatti</a>.
+      </p>
+
+      <p>Ultimo aggiornamento: 4 dicembre 2026.</p>
     </LegalPage>
   )
 }
