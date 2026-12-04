@@ -9,6 +9,23 @@ export const localeNames: Record<Locale, string> = {
 }
 
 const italianMessages: Record<string, string> = {
+  'Your needs (optional)': 'Esigenze (facoltativo)',
+  'Stroller': 'Passeggino',
+  'Young children': 'Bambini piccoli',
+  'Older travelers': 'Viaggiatori anziani',
+  'Reduced mobility': 'Mobilità ridotta',
+  'Few walks': 'Poche camminate',
+  'Allergies or diet': 'Allergie o dieta',
+  'These details can relate to health. We use them only to adapt pace, breaks and activities.': 'Questi dati possono riguardare la salute. Li usiamo solo per adattare ritmo, pause e attività.',
+  'I agree that these health-related details are sent to Google Gemini to adapt my plan.': 'Acconsento all’invio di questi dati sulla salute a Google Gemini per adattare il mio itinerario.',
+  'Please confirm that your health-related details can be sent to Gemini.': 'Conferma che i dati sulla salute possono essere inviati a Gemini.',
+  'Save trip': 'Salva viaggio',
+  'Trip saved': 'Viaggio salvato',
+  'Sign in to save this trip': 'Accedi per salvare questo viaggio',
+  'To be confirmed with the venue': 'Da confermare con la struttura',
+  'Customize this trip': 'Personalizza questo viaggio',
+  'My trips': 'I miei viaggi',
+  'Could not save this trip.': 'Non è stato possibile salvare il viaggio. Riprova.',
   'Language': 'Lingua',
   'Choose language': 'Scegli la lingua',
   'Close menu': 'Chiudi il menu',

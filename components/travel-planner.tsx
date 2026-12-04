@@ -41,6 +41,14 @@ type Plan = {
 
 const travelStyles = ['Culture', 'Food & wine', 'Nature', 'Adventure', 'Relaxation', 'Family', 'Romantic', 'Luxury']
 const interests = ['Landmarks', 'Local neighborhoods', 'Museums', 'Beaches', 'Markets', 'Nightlife', 'Shopping', 'Outdoor activities']
+const needOptions: { id: string; label: string }[] = [
+  { id: 'stroller', label: 'Stroller' },
+  { id: 'young-children', label: 'Young children' },
+  { id: 'older-travelers', label: 'Older travelers' },
+  { id: 'reduced-mobility', label: 'Reduced mobility' },
+  { id: 'few-walks', label: 'Few walks' },
+  { id: 'allergies-diet', label: 'Allergies or diet' },
+]
 
 const extraPartners: { id: PartnerId; Icon: LucideIcon }[] = [
   { id: 'klook', Icon: Compass },
@@ -76,6 +84,12 @@ export function TravelPlanner({ user }: PlannerProps) {
   const [selectedStyles, setSelectedStyles] = useState<string[]>(['Culture', 'Food & wine'])
   const [selectedInterests, setSelectedInterests] = useState<string[]>(['Landmarks', 'Local neighborhoods'])
   const [needs, setNeeds] = useState('')
+  const [needFlags, setNeedFlags] = useState<string[]>([])
+  const [healthConsent, setHealthConsent] = useState(false)
+  const [savedTripId, setSavedTripId] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const hasHealthNeeds = needFlags.length > 0 || needs.trim().length > 0
   const [plan, setPlan] = useState<Plan | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -115,10 +129,18 @@ export function TravelPlanner({ user }: PlannerProps) {
       return
     }
 
+    if (hasHealthNeeds && !healthConsent) {
+      setError(t('Please confirm that your health-related details can be sent to Gemini.'))
+      setErrorHelpUrl(null)
+      return
+    }
+
     setLoading(true)
     setError('')
     setErrorHelpUrl(null)
     setPlan(null)
+    setSavedTripId(null)
+    setSaveError('')
 
     try {
       const response = await fetch('/api/vacation-plan', {
@@ -134,6 +156,8 @@ export function TravelPlanner({ user }: PlannerProps) {
           travelStyles: selectedStyles,
           interests: selectedInterests,
           needs,
+          needFlags,
+          healthConsent,
           language: locale,
         }),
       })
@@ -152,6 +176,30 @@ export function TravelPlanner({ user }: PlannerProps) {
       setErrorHelpUrl(null)
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function saveTrip() {
+    if (!plan) return
+    setSaving(true)
+    setSaveError('')
+    try {
+      const response = await fetch('/api/trips', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          destination,
+          brief: { departureDate: brief.departureDate, returnDate: brief.returnDate },
+          plan,
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || t('Could not save this trip.'))
+      setSavedTripId(result.id as string)
+    } catch (caught) {
+      setSaveError(caught instanceof Error ? caught.message : t('Could not save this trip.'))
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -191,7 +239,7 @@ export function TravelPlanner({ user }: PlannerProps) {
               <p className="hero-subtitle">{t('Kids, a stroller, few walks, allergies: tell us what you need and get a day-by-day plan. Free.')}</p>
               <div className="hero-actions">
                 <a className="hero-primary" href="#planner">{t('Create my trip')} <ArrowRight size={17} /></a>
-                <a className="hero-secondary" href="#planner">{t('See an example')}</a>
+                <a className="hero-secondary" href="/esempi/torino-bambini">{t('See an example')}</a>
               </div>
             </div>
             <div className="hero-assurance">
@@ -219,6 +267,9 @@ export function TravelPlanner({ user }: PlannerProps) {
           <fieldset className="preference-group"><legend>{t('Your travel mood')}</legend><p>{t('Choose the feeling you want the trip to have.')}</p><div className="preference-chips">{travelStyles.map((style) => <button type="button" key={style} className={selectedStyles.includes(style) ? 'preference-chip is-selected' : 'preference-chip'} aria-pressed={selectedStyles.includes(style)} onClick={() => toggle(style, selectedStyles, setSelectedStyles)}>{selectedStyles.includes(style) && <Check size={13} />} {t(style)}</button>)}</div></fieldset>
           <fieldset className="preference-group"><legend>{t('What are you drawn to?')}</legend><p>{t("We'll give your priorities more room in the itinerary.")}</p><div className="preference-chips">{interests.map((interest) => <button type="button" key={interest} className={selectedInterests.includes(interest) ? 'preference-chip is-selected' : 'preference-chip'} aria-pressed={selectedInterests.includes(interest)} onClick={() => toggle(interest, selectedInterests, setSelectedInterests)}>{selectedInterests.includes(interest) && <Check size={13} />} {t(interest)}</button>)}</div></fieldset>
           <label className="premium-field needs-field"><span>{t('Anything else we should know?')} <small>{t('Accessibility, must-sees, pace, dietary needs…')}</small></span><textarea rows={3} maxLength={400} value={needs} onChange={(event) => setNeeds(event.target.value)} placeholder={t('The more we know, the more personal the plan.')} /></label>
+          <fieldset className="preference-group"><legend>{t('Your needs (optional)')}</legend><div className="preference-chips">{needOptions.map(({ id, label }) => <button type="button" key={id} className={needFlags.includes(id) ? 'preference-chip is-selected' : 'preference-chip'} aria-pressed={needFlags.includes(id)} onClick={() => toggle(id, needFlags, setNeedFlags)}>{needFlags.includes(id) && <Check size={13} />} {t(label)}</button>)}</div>
+            {hasHealthNeeds && <label className="flex items-start gap-3 text-sm text-muted-foreground"><input type="checkbox" className="mt-1" checked={healthConsent} onChange={(event) => setHealthConsent(event.target.checked)} /><span><small className="block">{t('These details can relate to health. We use them only to adapt pace, breaks and activities.')}</small>{t('I agree that these health-related details are sent to Google Gemini to adapt my plan.')}</span></label>}
+          </fieldset>
           {error && <p className="workspace-error" role="alert">{error}{errorHelpUrl && <> <a href={errorHelpUrl} target="_blank" rel="noopener noreferrer">View Gemini setup or usage limits</a></>}</p>}
           <div className="form-submit-row">
             <div><span className="submit-spark"><Sparkles size={15} /></span><span><strong>{t('Your first draft, made for you.')}</strong><small>{t('Gemini free tier; quotas apply. Preferences are sent to Google.')}</small></span></div>
@@ -310,6 +361,18 @@ export function TravelPlanner({ user }: PlannerProps) {
           </p>
         </section>
 
+        <section className="flex flex-col gap-2 py-4" aria-label={t('Save trip')}>
+          {user ? (
+            savedTripId ? (
+              <p role="status" className="text-sm text-muted-foreground">{t('Trip saved')} · <a className="underline" href={`/trips/${savedTripId}`}>{t('My trips')}</a></p>
+            ) : (
+              <button type="button" className="workspace-account-button self-start" onClick={saveTrip} disabled={saving}>{t('Save trip')}</button>
+            )
+          ) : (
+            <p className="text-sm text-muted-foreground"><a className="underline" href="/sign-in">{t('Sign in to save this trip')}</a></p>
+          )}
+          {saveError && <p role="alert" className="workspace-error">{saveError}</p>}
+        </section>
         <AffiliateCards brief={brief} />
         <p className="premium-disclaimer">{t('AI-generated travel inspiration, not live booking data. Verify opening hours, accessibility, advisories and current costs with official sources.')}</p>
       </section>}

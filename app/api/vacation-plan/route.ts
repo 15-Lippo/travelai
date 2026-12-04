@@ -38,6 +38,9 @@ const planSchema = (duration: number) => z.object({
   budgetNote: z.string(),
 })
 
+export const NEED_FLAGS = ['stroller', 'young-children', 'older-travelers', 'reduced-mobility', 'few-walks', 'allergies-diet'] as const
+export type NeedFlag = (typeof NEED_FLAGS)[number]
+
 type PlanChunk = z.infer<ReturnType<typeof planSchema>>
 
 function mergePlanChunks(chunks: PlanChunk[]): PlanChunk {
@@ -140,6 +143,26 @@ export async function POST(request: Request) {
   const interests = Array.isArray(input.interests) ? input.interests.filter((value): value is string => typeof value === 'string').slice(0, 8).map((value) => value.slice(0, 60)) : []
   const dates = typeof input.dates === 'string' ? input.dates.slice(0, 80) : 'Flexible dates'
   const needs = typeof input.needs === 'string' ? input.needs.trim().slice(0, 400) : ''
+  const needFlags = Array.isArray(input.needFlags)
+    ? input.needFlags.filter((value): value is NeedFlag => (NEED_FLAGS as readonly string[]).includes(value as string))
+    : []
+  const hasHealthNeeds = needFlags.length > 0 || needs.length > 0
+  if (hasHealthNeeds && input.healthConsent !== true) {
+    return NextResponse.json({
+      error: localized('Please confirm that your health-related details can be sent to Gemini.', 'Conferma che i dati sulla salute possono essere inviati a Gemini.'),
+    }, { status: 400 })
+  }
+  const needLabels: Record<NeedFlag, string> = {
+    'stroller': 'traveling with a stroller (step-free routes, fewer stairs, frequent rest stops)',
+    'young-children': 'young children (shorter days, nap breaks, child-friendly stops)',
+    'older-travelers': 'older travelers (gentler pace, seating breaks, limited steep climbs)',
+    'reduced-mobility': 'reduced mobility (minimal walking, taxis or transit to the door, verify accessibility)',
+    'few-walks': 'few walks (keep walking distances short, group stops by area)',
+    'allergies-diet': 'allergies or dietary needs (flag restaurant choices that need confirmation)',
+  }
+  const needsGuidance = needFlags.length > 0
+    ? `Traveler needs (sensitive health-related information, use it only to adapt pace and choices): ${needFlags.map((flag) => needLabels[flag]).join('; ')}. Adjust rest breaks, walking distances, and activity intensity. Never state that a venue is accessible, step-free, or allergen-safe; for any accessibility or allergen point, write "${localized('To be confirmed with the venue', 'Da confermare con la struttura')}".`
+    : ''
   if (!destination) return NextResponse.json({ error: localized('Enter a destination to build your vacation plan.', 'Inserisci una destinazione per creare il tuo itinerario.') }, { status: 400 })
   if (!process.env.GEMINI_API_KEY) {
     return NextResponse.json({
@@ -161,7 +184,7 @@ export async function POST(request: Request) {
         output: Output.object({ schema: planSchema(chunkDuration), name: `vacation_plan_chunk_${chunkIndex + 1}` }),
         temperature: 0.55,
         maxOutputTokens: chunkDuration >= 5 ? 6144 : 8192,
-        prompt: `You are a meticulous independent AI travel planner. Create a coherent high-quality vacation for the traveler below. This request covers days ${firstDay}-${lastDay} of a ${duration}-day trip. Return exactly ${chunkDuration} itinerary days, in order, with 2-3 real, distinctive activities per day and sensible geographic grouping. Keep activity descriptions concise but useful, and make this segment feel like a continuation of the full trip rather than a separate vacation. All general advice, restaurants, excursions and the budget must be appropriate to the complete ${duration}-day trip. Name only real places and restaurants you are reasonably confident exist; do not claim live availability or fabricate opening hours, prices, transit timetables, or booking status. Restaurant recommendations must be recognizable real venues only when confident; otherwise make the name explicitly cuisine-and-area based. Explain why each choice fits. Include practical hotel-area advice, transport, and an estimated per-person budget appropriate to budget and the complete trip duration. Clearly label estimates and exclusions. Adapt to travelers, dates, interests, style, budget, accessibility and other needs. Mention reasonable assumptions briefly. For every activity, add gettingThere with practical, approximate advice for reaching that specific place from the previous stop. Do not invent route durations, live transit departures, exact fares, or service availability. State when advice is general and recommend checking a live map or official transit source. For travelEssentials, cover local transport options, payment/currency, connectivity, safety, accessibility, and 2-5 things worth booking ahead. Avoid unsupported destination-specific claims; say what the traveler should verify. Write the complete plan in polished, warm ${responseLanguage}. Preserve proper names of places and venues.\n\nTraveler preferences: ${JSON.stringify({ origin, destination, durationDays: duration, travelers, budget, travelStyles, interests, dates, additionalNeeds: needs })}`,
+        prompt: `You are a meticulous independent AI travel planner. Create a coherent high-quality vacation for the traveler below. This request covers days ${firstDay}-${lastDay} of a ${duration}-day trip. Return exactly ${chunkDuration} itinerary days, in order, with 2-3 real, distinctive activities per day and sensible geographic grouping. Keep activity descriptions concise but useful, and make this segment feel like a continuation of the full trip rather than a separate vacation. All general advice, restaurants, excursions and the budget must be appropriate to the complete ${duration}-day trip. Name only real places and restaurants you are reasonably confident exist; do not claim live availability or fabricate opening hours, prices, transit timetables, or booking status. Restaurant recommendations must be recognizable real venues only when confident; otherwise make the name explicitly cuisine-and-area based. Explain why each choice fits. Include practical hotel-area advice, transport, and an estimated per-person budget appropriate to budget and the complete trip duration. Clearly label estimates and exclusions. Adapt to travelers, dates, interests, style and budget. ${needsGuidance} Mention reasonable assumptions briefly. For every activity, add gettingThere with practical, approximate advice for reaching that specific place from the previous stop. Do not invent route durations, live transit departures, exact fares, or service availability. State when advice is general and recommend checking a live map or official transit source. For travelEssentials, cover local transport options, payment/currency, connectivity, safety, accessibility, and 2-5 things worth booking ahead. Avoid unsupported destination-specific claims; say what the traveler should verify. Write the complete plan in polished, warm ${responseLanguage}. Preserve proper names of places and venues.\n\nTraveler preferences: ${JSON.stringify({ origin, destination, durationDays: duration, travelers, budget, travelStyles, interests, dates, additionalNeeds: needs })}`,
       })
       return output as PlanChunk
     }))
