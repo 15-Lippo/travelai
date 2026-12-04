@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import Script from 'next/script'
-import { cookies, headers } from 'next/headers'
+import { cookies } from 'next/headers'
 import type { Metadata, Viewport } from 'next'
 import { LocaleProvider } from '@/components/locale-provider'
 import { resolveLocale } from '@/lib/i18n'
@@ -39,10 +39,8 @@ export const viewport: Viewport = {
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [cookieStore, requestHeaders] = await Promise.all([cookies(), headers()])
-  const initialLocale = resolveLocale(
-    cookieStore.get('travelai-locale')?.value || requestHeaders.get('accept-language')?.split(',')[0],
-  )
+  const cookieStore = await cookies()
+  const initialLocale = resolveLocale(cookieStore.get('travelai-locale')?.value)
 
   return (
     <html lang={initialLocale} dir={initialLocale === 'ar' ? 'rtl' : 'ltr'}>
