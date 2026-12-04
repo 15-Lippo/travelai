@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { ArrowDown, ArrowRight, CalendarDays, CarFront, Check, ChevronRight, Compass, Heart, Hotel, type LucideIcon, MapPin, Menu, Plane, ShieldCheck, Sparkles, Utensils, Wallet, Wifi, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, CalendarDays, CarFront, Check, Compass, Heart, Hotel, type LucideIcon, MapPin, Menu, Plane, ShieldCheck, Sparkles, Utensils, Wallet, Wifi, X } from 'lucide-react'
 import { AccountActions } from '@/components/account-actions'
 import { AffiliateCards } from '@/components/affiliate-cards'
 import { LanguageSwitcher } from '@/components/language-switcher'
@@ -184,12 +184,15 @@ export function TravelPlanner({ user }: PlannerProps) {
         <div className="workspace-hero-image" aria-hidden="true" />
         <div className="workspace-hero-shade" aria-hidden="true" />
         <div className="workspace-hero-content">
-          <div className="workspace-breadcrumb"><span>{t('WORKSPACE')}</span><ChevronRight size={13} /><span>{t('NEW TRIP')}</span></div>
           <div className="workspace-hero-copy">
             <div>
               <p className="workspace-overline"><Sparkles size={14} /> {t('YOUR PERSONAL TRAVEL STUDIO')}</p>
-              <h1>{t('Somewhere wonderful')}<br /><em>{t('starts here.')}</em></h1>
-              <p>{t("One thoughtful plan for the places, flavors and moments you'll remember long after you're home.")}</p>
+              <h1>{t('The trip made for you, and for everyone who travels with you')}</h1>
+              <p className="hero-subtitle">{t('Kids, a stroller, few walks, allergies: tell us what you need and get a day-by-day plan. Free.')}</p>
+              <div className="hero-actions">
+                <a className="hero-primary" href="#planner">{t('Create my trip')} <ArrowRight size={17} /></a>
+                <a className="hero-secondary" href="#planner">{t('See an example')}</a>
+              </div>
             </div>
             <div className="hero-assurance">
               <span className="assurance-icon"><Heart size={17} /></span>
@@ -203,7 +206,7 @@ export function TravelPlanner({ user }: PlannerProps) {
 
       <main className="workspace-main" id="planner">
         <div className="workspace-section-title">
-          <div><span className="section-step">{t('01 / THE BRIEF')}</span><h2>{t('Tell us what feels like')} <em>{t('your kind of trip.')}</em></h2><p>{t('A few details help your AI travel designer find the right rhythm.')}</p></div>
+          <div><span className="section-step">{t('THE BRIEF')}</span><h2>{t('Tell us what feels like')} <em>{t('your kind of trip.')}</em></h2><p>{t('A few details help your AI travel designer find the right rhythm.')}</p></div>
           <span className="private-badge"><Check size={13} /> {t('PERSONALIZED')}</span>
         </div>
         <form className="workspace-form" onSubmit={createPlan}>
@@ -213,8 +216,8 @@ export function TravelPlanner({ user }: PlannerProps) {
           </div>
           <TripBriefFields brief={brief} onChange={updateBrief} />
           <div className="form-divider" />
-          <fieldset className="preference-group"><legend><span>01</span> {t('Your travel mood')}</legend><p>{t('Choose the feeling you want the trip to have.')}</p><div className="preference-chips">{travelStyles.map((style) => <button type="button" key={style} className={selectedStyles.includes(style) ? 'preference-chip is-selected' : 'preference-chip'} aria-pressed={selectedStyles.includes(style)} onClick={() => toggle(style, selectedStyles, setSelectedStyles)}>{selectedStyles.includes(style) && <Check size={13} />} {t(style)}</button>)}</div></fieldset>
-          <fieldset className="preference-group"><legend><span>02</span> {t('What are you drawn to?')}</legend><p>{t("We'll give your priorities more room in the itinerary.")}</p><div className="preference-chips">{interests.map((interest) => <button type="button" key={interest} className={selectedInterests.includes(interest) ? 'preference-chip is-selected' : 'preference-chip'} aria-pressed={selectedInterests.includes(interest)} onClick={() => toggle(interest, selectedInterests, setSelectedInterests)}>{selectedInterests.includes(interest) && <Check size={13} />} {t(interest)}</button>)}</div></fieldset>
+          <fieldset className="preference-group"><legend>{t('Your travel mood')}</legend><p>{t('Choose the feeling you want the trip to have.')}</p><div className="preference-chips">{travelStyles.map((style) => <button type="button" key={style} className={selectedStyles.includes(style) ? 'preference-chip is-selected' : 'preference-chip'} aria-pressed={selectedStyles.includes(style)} onClick={() => toggle(style, selectedStyles, setSelectedStyles)}>{selectedStyles.includes(style) && <Check size={13} />} {t(style)}</button>)}</div></fieldset>
+          <fieldset className="preference-group"><legend>{t('What are you drawn to?')}</legend><p>{t("We'll give your priorities more room in the itinerary.")}</p><div className="preference-chips">{interests.map((interest) => <button type="button" key={interest} className={selectedInterests.includes(interest) ? 'preference-chip is-selected' : 'preference-chip'} aria-pressed={selectedInterests.includes(interest)} onClick={() => toggle(interest, selectedInterests, setSelectedInterests)}>{selectedInterests.includes(interest) && <Check size={13} />} {t(interest)}</button>)}</div></fieldset>
           <label className="premium-field needs-field"><span>{t('Anything else we should know?')} <small>{t('Accessibility, must-sees, pace, dietary needs…')}</small></span><textarea rows={3} maxLength={400} value={needs} onChange={(event) => setNeeds(event.target.value)} placeholder={t('The more we know, the more personal the plan.')} /></label>
           {error && <p className="workspace-error" role="alert">{error}{errorHelpUrl && <> <a href={errorHelpUrl} target="_blank" rel="noopener noreferrer">View Gemini setup or usage limits</a></>}</p>}
           <div className="form-submit-row">
@@ -225,7 +228,7 @@ export function TravelPlanner({ user }: PlannerProps) {
       </main>
 
       {plan && <section className="workspace-results" id="your-trip" aria-label={t('Your itinerary')}>
-        <div className="results-topline"><div><span className="section-step">{t('02 / YOUR ITINERARY')}</span><span className="live-badge"><span aria-hidden="true" /> {t('PERSONALIZED PLAN')}</span></div><button className="edit-brief" type="button" onClick={() => document.getElementById('planner')?.scrollIntoView({ behavior: 'smooth' })}>{t('Edit trip brief')} <ArrowDown size={14} /></button></div>
+        <div className="results-topline"><div><span className="section-step">{t('YOUR ITINERARY')}</span><span className="live-badge"><span aria-hidden="true" /> {t('PERSONALIZED PLAN')}</span></div><button className="edit-brief" type="button" onClick={() => document.getElementById('planner')?.scrollIntoView({ behavior: 'smooth' })}>{t('Edit trip brief')} <ArrowDown size={14} /></button></div>
         <div className="results-overview"><div className="results-overview-text"><p className="results-location"><MapPin size={14} />{destination}<span /> {duration} {t('DAYS')} <span /> {brief.travelers} {t('TRAVELERS')}</p><h2>{plan.headline}</h2><p className="results-description">{plan.overview}</p><div className="fit-note"><span><Heart size={17} /></span><div><strong>{t('Why this trip fits')}</strong><p>{plan.destinationFit}</p></div></div><p className="season-note"><CalendarDays size={15} />{plan.bestTimeNote}</p></div><div className="overview-photo"><img src={plan.days[0]?.photo?.url || '/travel-hero.png'} alt={`${destination} travel inspiration`} onError={() => clearDayPhoto(0)} /><span>{t('YOUR DESTINATION')}</span><small>{t('Photo via Wikimedia Commons')}</small></div></div>
 
         <div className="results-section-heading"><div><span>{t('THE JOURNEY')}</span><h3>{t('Days with a sense of place')}</h3></div><p>{t('Thoughtful pacing, memorable stops, room to wander.')}</p></div>
@@ -311,7 +314,7 @@ export function TravelPlanner({ user }: PlannerProps) {
         <p className="premium-disclaimer">{t('AI-generated travel inspiration, not live booking data. Verify opening hours, accessibility, advisories and current costs with official sources.')}</p>
       </section>}
       <section className="travel-essentials" id="travel-essentials" aria-labelledby="travel-essentials-heading">
-        <div className="travel-essentials-heading"><div><span className="section-step">{t('04 / TRAVEL EXTRAS')}</span><h3 id="travel-essentials-heading">{t('The little details, taken care of.')}</h3><p>{t('Useful options for before and during your trip.')}</p></div></div>
+        <div className="travel-essentials-heading"><div><span className="section-step">{t('TRAVEL EXTRAS')}</span><h3 id="travel-essentials-heading">{t('The little details, taken care of.')}</h3><p>{t('Useful options for before and during your trip.')}</p></div></div>
         <div className="travel-essentials-grid">
           {extraPartners.map(({ id, Icon }) => {
             const partner = partnerConfigs[id]

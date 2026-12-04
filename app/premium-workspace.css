@@ -26,12 +26,19 @@
 .workspace-overline { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; color: #edbd79; font-size: 9px; font-weight: 700; letter-spacing: .17em; }
 .workspace-hero h1 { margin: 0; font: 500 clamp(47px,7vw,76px)/.98 'Playfair Display',serif; letter-spacing: -.05em; }
 .workspace-hero h1 em { color: #edbd79; }
-.workspace-hero-copy > div:first-child > p:last-child { max-width: 500px; margin: 17px 0 0; color: #d3dcdd; font-size: 13px; line-height: 1.75; }
+.hero-subtitle { max-width: 500px; margin: 17px 0 0; color: #d3dcdd; font-size: 13px; line-height: 1.75; }
 .hero-assurance { display: flex; align-items: center; gap: 11px; margin-bottom: 6px; padding: 12px 15px; border: 1px solid #ffffff36; border-radius: 11px; background: #ffffff10; backdrop-filter: blur(10px); }
 .assurance-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; background: #e8b66d24; color: #f0bf77; }
 .hero-assurance strong,.hero-assurance small { display: block; }
 .hero-assurance strong { color: white; font-size: 10px; }
 .hero-assurance small { margin-top: 4px; color: #c6d0d1; font-size: 9px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.hero-primary, .hero-secondary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; transition: .2s ease; }
+.hero-primary { background: #f0bf77; color: #172a35; }
+.hero-primary:hover { background: #e7b062; }
+.hero-secondary { border: 1px solid #ffffff59; color: white; }
+.hero-secondary:hover { background: #ffffff1a; }
+.hero-primary:focus-visible, .hero-secondary:focus-visible { outline: 2px solid #f0bf77; outline-offset: 3px; }
 .workspace-main { width: min(1040px,calc(100% - 40px)); margin: 0 auto; padding: 53px 0 64px; }
 .workspace-section-title { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
 .section-step { color: #a76b2c; font-size: 8px; font-weight: 700; letter-spacing: .17em; }

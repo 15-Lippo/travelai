@@ -55,7 +55,7 @@ export function AffiliateCards({ brief }: { brief: TripBrief }) {
   return (
     <section className="trip-booking" id="booking" aria-labelledby="booking-title">
       <div className="trip-booking-heading">
-        <span className="section-step">{t("03 / WHEN YOU'RE READY")}</span>
+        <span className="section-step">{t("WHEN YOU'RE READY")}</span>
         <h3 id="booking-title">{t('Bring the plan to life.')}</h3>
       </div>
 
