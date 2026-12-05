@@ -40,7 +40,7 @@ export default async function SavedTripPage({ params }: { params: Promise<{ id: 
     <AppShell>
       <div className="flex flex-col gap-8">
         <TripActions tripId={trip.id} plan={plan} initialShareToken={trip.shareToken} />
-        <TripPlanView plan={plan} />
+        <TripPlanView plan={plan} tripId={trip.id} />
         <AffiliateCards brief={bookingBrief} />
         <TripExtraLinks brief={bookingBrief} />
       </div>
