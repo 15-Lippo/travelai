@@ -27,7 +27,7 @@ const travelEssentialsSchema = z.object({
   connectivity: z.string(),
   safety: z.string(),
   accessibility: z.string(),
-  bookAhead: z.array(z.string()).min(2).max(5),
+  bookAhead: z.array(z.string()).min(1),
 })
 const locationSchema = z.object({
   cityEn: z.string().describe('English name of the destination city or main area, e.g. "Larnaca"'),
@@ -37,12 +37,12 @@ const planSchema = (duration: number) => z.object({
   headline: z.string(), overview: z.string(), destinationFit: z.string(), bestTimeNote: z.string(),
   location: locationSchema,
   days: z.array(daySchema).length(duration),
-  restaurants: z.array(restaurantSchema).min(3).max(5),
-  excursions: z.array(excursionSchema).min(2).max(4),
+  restaurants: z.array(restaurantSchema).min(1),
+  excursions: z.array(excursionSchema).min(1),
   stayAdvice: z.object({ area: z.string(), reason: z.string(), style: z.string() }),
   transportAdvice: z.string(),
   travelEssentials: travelEssentialsSchema,
-  budgetBreakdown: z.array(z.object({ category: z.string(), estimate: z.string() })).min(3).max(7),
+  budgetBreakdown: z.array(z.object({ category: z.string(), estimate: z.string() })).min(1),
   budgetNote: z.string(),
 })
 
@@ -70,7 +70,9 @@ function mergePlanChunks(chunks: PlanChunk[]): PlanChunk {
 
   return {
     ...first,
-    days: chunks.flatMap((chunk) => chunk.days),
+    // Extra items are trimmed here instead of rejecting the whole plan.
+    days: chunks.flatMap((chunk) => chunk.days).map((day) => ({ ...day, activities: day.activities.slice(0, 3) })),
+    travelEssentials: { ...first.travelEssentials, bookAhead: first.travelEssentials.bookAhead.slice(0, 5) },
     restaurants: dedupeByName(chunks.flatMap((chunk) => chunk.restaurants)).slice(0, 5),
     excursions: dedupeByName(chunks.flatMap((chunk) => chunk.excursions)).slice(0, 4),
     budgetBreakdown: Array.from(budgetByCategory.values()).slice(0, 7),
@@ -127,21 +129,29 @@ export async function POST(request: Request) {
 
   try {
     const google = createGoogle({ apiKey: process.env.GEMINI_API_KEY })
-    const chunkSizes = duration >= 10
+    const chunkSizes = duration > 5
       ? Array.from({ length: Math.ceil(duration / 5) }, (_, index) => Math.min(5, duration - index * 5))
       : [duration]
     const planChunks = await Promise.all(chunkSizes.map(async (chunkDuration, chunkIndex) => {
       const firstDay = chunkIndex * 5 + 1
       const lastDay = firstDay + chunkDuration - 1
       const startedAt = Date.now()
-      const result = await generateText({
+      const deadline = AbortSignal.timeout(PLAN_TIMEOUT_MS)
+      const requestChunk = () => generateText({
         model: google(PLAN_MODEL),
         output: Output.object({ schema: planSchema(chunkDuration), name: `vacation_plan_chunk_${chunkIndex + 1}` }),
         temperature: 0.55,
         maxOutputTokens: 12288,
         maxRetries: PLAN_MAX_RETRIES,
-        abortSignal: AbortSignal.timeout(PLAN_TIMEOUT_MS),
+        abortSignal: deadline,
         prompt: `You are a meticulous independent AI travel planner. Create a coherent high-quality vacation for the traveler below. This request covers days ${firstDay}-${lastDay} of a ${duration}-day trip. Return exactly ${chunkDuration} itinerary days, in order, with 2-3 real, distinctive activities per day and sensible geographic grouping. Keep activity descriptions concise but useful, and make this segment feel like a continuation of the full trip rather than a separate vacation. All general advice, restaurants, excursions and the budget must be appropriate to the complete ${duration}-day trip. Name only real places and restaurants you are reasonably confident exist; do not claim live availability or fabricate opening hours, prices, transit timetables, or booking status. Restaurant recommendations must be recognizable real venues only when confident; otherwise make the name explicitly cuisine-and-area based. Explain why each choice fits. Include practical hotel-area advice, transport, and an estimated per-person budget appropriate to budget and the complete trip duration. Clearly label estimates and exclusions. Adapt to travelers, dates, interests, style and budget. ${needsGuidance} Mention reasonable assumptions briefly. For every activity, add gettingThere with practical, approximate advice for reaching that specific place from the previous stop. Do not invent route durations, live transit departures, exact fares, or service availability. State when advice is general and recommend checking a live map or official transit source. For travelEssentials, cover local transport options, payment/currency, connectivity, safety, accessibility, and 2-5 things worth booking ahead. Avoid unsupported destination-specific claims; say what the traveler should verify. Write the complete plan in polished, warm ${responseLanguage}. Preserve proper names of places and venues.\n\nTraveler preferences: ${JSON.stringify({ origin, destination, durationDays: duration, travelers, budget, travelStyles, interests, dates, additionalNeeds: needs })}`,
+      })
+      // One more attempt when the answer does not match the schema and there is still time.
+      const result = await requestChunk().catch((error: unknown) => {
+        const name = error instanceof Error ? error.name : ''
+        if (!/NoObjectGenerated|NoOutputGenerated/.test(name) || Date.now() - startedAt > PLAN_TIMEOUT_MS / 2) throw error
+        console.warn('[v0] vacation-plan invalid answer, retrying once', { chunk: chunkIndex + 1, errorName: name })
+        return requestChunk()
       })
       console.info('[v0] vacation-plan chunk', {
         chunk: chunkIndex + 1,
