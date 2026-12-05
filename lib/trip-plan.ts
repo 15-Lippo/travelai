@@ -19,6 +19,7 @@ export type TripActivity = {
   duration: string
   gettingThere: string
   photoQuery?: string
+  coordinates?: { lat: number; lng: number }
 }
 
 export type TripDay = {

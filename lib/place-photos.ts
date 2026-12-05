@@ -164,6 +164,23 @@ export async function findPlacePhoto(query: string, city: string, cityCenter: Co
   return null
 }
 
+/** Coordinates of a place, accepted under the same title-or-distance rule as its photo. */
+export async function findPlaceCoordinates(query: string, city: string, cityCenter: Coordinates | null): Promise<{ lat: number; lng: number } | null> {
+  const placeWords = significantWords(query.split(',')[0] ?? '')
+  const cityWords = significantWords(city)
+  if (placeWords.length === 0) return null
+
+  for (const page of await searchWikipedia(query)) {
+    if (!page.coordinates || !titleContains(page.title, placeWords)) continue
+
+    const titleNamesCity = titleContains(page.title, cityWords)
+    const nearCity = Boolean(cityCenter && distanceKm(page.coordinates, cityCenter) <= MAX_DISTANCE_KM)
+    if (titleNamesCity || nearCity) return { lat: page.coordinates.lat, lng: page.coordinates.lon }
+  }
+
+  return null
+}
+
 export function uniquePhotos(photos: (TripPhoto | null)[]): TripPhoto[] {
   const seenUrls = new Set<string>()
   const unique: TripPhoto[] = []

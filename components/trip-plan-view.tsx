@@ -1,8 +1,10 @@
+import { TripDayEditor } from '@/components/trip-day-editor'
+import { TripDayMap } from '@/components/trip-day-map'
 import type { TripPlan } from '@/lib/trip-plan'
 
 const VENUE_CONFIRMATION = 'Da confermare con la struttura'
 
-export function TripPlanView({ plan }: { plan: TripPlan }) {
+export function TripPlanView({ plan, tripId }: { plan: TripPlan; tripId?: string }) {
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
@@ -19,6 +21,7 @@ export function TripPlanView({ plan }: { plan: TripPlan }) {
               Giorno {index + 1}: {day.title}
             </h3>
             <p className="text-sm text-muted-foreground">{day.theme}</p>
+            <TripDayMap dayTitle={day.title} activities={day.activities} />
             <ol className="flex flex-col gap-3">
               {day.activities.map((activity, activityIndex) => (
                 <li key={`${activity.title}-${activityIndex}`} className="flex flex-col gap-1">
@@ -32,6 +35,7 @@ export function TripPlanView({ plan }: { plan: TripPlan }) {
                 </li>
               ))}
             </ol>
+            {tripId && <TripDayEditor tripId={tripId} dayIndex={index} />}
           </div>
         ))}
       </section>
