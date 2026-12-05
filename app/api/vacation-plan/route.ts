@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { resolveLocale, translate, type Locale } from '@/lib/i18n'
 import { findCityCenter, findPlacePhoto } from '@/lib/place-photos'
-import { enrichDay } from '@/lib/trip-day-enrich'
+import { enrichDays } from '@/lib/trip-day-enrich'
 import {
   classifyPlanError,
   daySchema,
@@ -160,7 +160,7 @@ export async function POST(request: Request) {
     const { location } = output
     const cityCenter = await findCityCenter(location.cityEn, location.countryEn).catch(() => null)
     const cityPhoto = await findPlacePhoto(`${location.cityEn}, ${location.countryEn}`, location.cityEn, cityCenter).catch(() => null)
-    const days = await Promise.all(output.days.map((day) => enrichDay(day, location, cityCenter, cityPhoto)))
+    const days = await enrichDays(output.days, location, cityCenter, cityPhoto)
     return NextResponse.json({ plan: { ...output, days, cityPhoto } }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
     const kind = classifyPlanError(error)
