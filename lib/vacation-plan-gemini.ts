@@ -14,7 +14,7 @@ export const activitySchema = z.object({
   gettingThere: z.string(),
   photoQuery: z.string().describe('English Wikipedia article name of this exact place, then city and country, e.g. "Larnaca Salt Lake, Larnaca, Cyprus"'),
 })
-export const daySchema = z.object({ title: z.string(), theme: z.string(), activities: z.array(activitySchema).min(2).max(3) })
+export const daySchema = z.object({ title: z.string(), theme: z.string(), activities: z.array(activitySchema).min(1) })
 
 export type PlanFailureKind = 'quota' | 'timeout' | 'busy' | 'configuration' | 'truncated' | 'unknown'
 
